@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { SEED, type SiteContent } from '../content'
+import { SEED, type Reward, type SiteContent } from '../content'
 import { adminHe, type AdminDict } from '../i18n/admin.he'
 import type { EnOverrides } from '../i18n/content.en'
 import { localizeContent, type StoredContent } from '../i18n/localize'
@@ -96,6 +96,7 @@ const buildSections = (t: CT): Section[] => {
         { path: ['campaign', 'raised'], label: f.raised, kind: 'number', hint: f.raisedHint },
         { path: ['campaign', 'backers'], label: f.backers, kind: 'number' },
         { path: ['campaign', 'endDate'], label: f.endDate, kind: 'date', hint: f.endDateHint },
+        { path: ['campaign', 'customAmount'], label: f.customAmount, kind: 'bool' },
         { path: ['campaign', 'rewardsTitle'], label: f.rewardsTitle, en: true },
         { path: ['campaign', 'rewards'], label: f.rewards, kind: 'rewards', hint: f.rewardsHint, en: true },
         { path: ['support', 'title'], label: f.title, en: true },
@@ -408,7 +409,7 @@ function Editor({ def, value, onChange }: { def: FieldDef; value: unknown; onCha
       </Field>
     )
   if (kind === 'rewards') {
-    const arr = (value as { id: string; amount: number; title: string; desc: string }[]) ?? []
+    const arr = ((value as Reward[]) ?? []).map((r) => ({ ...r, perks: r.perks ?? [] }))
     return (
       <Field label={def.label} hint={def.hint}>
         <ListEditor
@@ -418,10 +419,11 @@ function Editor({ def, value, onChange }: { def: FieldDef; value: unknown; onCha
             <div className="grid sm:grid-cols-[8rem_1fr] gap-2">
               <input aria-label={t.f.rewardAmount} dir="ltr" inputMode="numeric" placeholder={t.f.rewardAmount} className={inputCls} value={v.amount || ''} onChange={(e) => set({ ...v, amount: Number(e.target.value.replace(/\D/g, '')) || 0 })} />
               <input aria-label={t.f.rewardTitle} {...he} placeholder={t.f.rewardTitle} className={inputCls} value={v.title} onChange={(e) => set({ ...v, title: e.target.value })} />
-              <textarea aria-label={t.f.rewardDesc} {...he} placeholder={t.f.rewardDesc} className={`${inputCls} min-h-16 sm:col-span-2`} value={v.desc} onChange={(e) => set({ ...v, desc: e.target.value })} />
+              <input aria-label={t.f.rewardDesc} {...he} placeholder={t.f.rewardDesc} className={`${inputCls} sm:col-span-2`} value={v.desc} onChange={(e) => set({ ...v, desc: e.target.value })} />
+              <textarea aria-label={t.f.rewardPerks} {...he} placeholder={t.f.rewardPerks} className={`${inputCls} min-h-24 sm:col-span-2`} value={v.perks.join('\n')} onChange={(e) => set({ ...v, perks: e.target.value.split('\n') })} onBlur={() => set({ ...v, perks: v.perks.map((x) => x.trim()).filter(Boolean) })} />
             </div>
           )}
-          adder={<Button variant="ghost" onClick={() => onChange([...arr, { id: `r${Date.now().toString(36)}`, amount: 0, title: '', desc: '' }])}>{t.f.rewardAdd}</Button>}
+          adder={<Button variant="ghost" onClick={() => onChange([...arr, { id: `r${Date.now().toString(36)}`, amount: 0, title: '', desc: '', perks: [] }])}>{t.f.rewardAdd}</Button>}
         />
       </Field>
     )
@@ -566,6 +568,16 @@ function EnEditor({ def, c, loc, put }: { def: FieldDef; c: StoredContent; loc: 
                 <div className="space-y-2">
                   <input aria-label={t.f.enReward(r.title)} {...EN} className={inputCls} placeholder={ph?.title} value={str(get(c, [...p, 'title']))} onChange={(e) => put([...p, 'title'], orUndef(e.target.value))} />
                   {r.desc && <input aria-label={t.f.enRewardDesc(r.title)} {...EN} className={inputCls} placeholder={ph?.desc} value={str(get(c, [...p, 'desc']))} onChange={(e) => put([...p, 'desc'], orUndef(e.target.value))} />}
+                  {!!r.perks?.length && (
+                    <textarea
+                      aria-label={t.f.enRewardPerks(r.title)}
+                      {...EN}
+                      className={`${inputCls} min-h-24`}
+                      placeholder={ph?.perks?.join('\n')}
+                      value={(get(c, [...p, 'perks']) as string[] | undefined)?.join('\n') ?? ''}
+                      onChange={(e) => put([...p, 'perks'], e.target.value.trim() ? e.target.value.split('\n') : undefined)}
+                    />
+                  )}
                 </div>
               </div>
             )

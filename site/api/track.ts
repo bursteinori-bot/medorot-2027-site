@@ -4,7 +4,7 @@ import { configured, sql } from './_lib/server.js'
 
 // Anonymous usage statistics (sendBeacon from the public site). Stores no IP and no cookie: the visitor id is a hash
 // that changes every day. Bots are ignored. Always answers 204 so tracking can never break the page.
-const EVENTS = ['form_step', 'form_submitted', 'form_error', 'sculpture_shuffle', 'sculpture_swap', 'photo_open', 'outbound', 'cta', 'donation_amount'] as const
+const EVENTS = ['form_step', 'form_submitted', 'form_error', 'sculpture_shuffle', 'sculpture_swap', 'photo_open', 'outbound', 'cta', 'donation_amount', 'donation_click', 'donation_return'] as const
 const body = z.object({
   type: z.enum(['pageview', 'event']),
   name: z.string().min(1).max(60),

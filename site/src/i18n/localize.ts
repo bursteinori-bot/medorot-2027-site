@@ -36,6 +36,7 @@ pair(SEED.campaign.rewardsTitle, EN_SEED.campaign.rewardsTitle)
 SEED.campaign.rewards.forEach((r) => {
   pair(r.title, EN_SEED.campaign.rewards[r.id]?.title)
   pair(r.desc, EN_SEED.campaign.rewards[r.id]?.desc)
+  r.perks.forEach((x, i) => pair(x, EN_SEED.campaign.rewards[r.id]?.perks[i]))
 })
 for (const [h, e] of Object.entries(MEMORY)) TM.set(norm(h), e)
 
@@ -118,7 +119,7 @@ export function localizeContent(c: StoredContent): SiteContent {
       rewards: c.campaign.rewards.map((r) => {
         const f = B.campaign.rewards[r.id]
         const own = o.campaign?.rewards?.[r.id]
-        return { ...r, title: text(miss, `campaign.rewards.${r.id}.title`, r.title, own?.title, f?.title), desc: text(miss, `campaign.rewards.${r.id}.desc`, r.desc, own?.desc, f?.desc) }
+        return { ...r, title: text(miss, `campaign.rewards.${r.id}.title`, r.title, own?.title, f?.title), desc: text(miss, `campaign.rewards.${r.id}.desc`, r.desc, own?.desc, f?.desc), perks: list(miss, `campaign.rewards.${r.id}.perks`, r.perks ?? [], own?.perks, f?.perks) }
       }),
     },
     finalCta: section(miss, 'finalCta', c.finalCta, o.finalCta, B.finalCta),

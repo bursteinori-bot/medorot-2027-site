@@ -12,11 +12,14 @@ import { useLang, useT } from '../i18n/lang'
 const DONATION_PAGE_EN = 'https://icredit.rivhit.co.il/payment/PaymentFullPage.aspx?GroupId=aa501c4d-1f7b-4eaf-8ad8-01833a8880cf'
 const DONATION_URL_EN = `${DONATION_PAGE_EN}&Custom3=${encodeURIComponent('Support for Medorot Festival 2027')}`
 
+/** Kol HaNeshama's plain donation page in the site language (the visitor types the amount there). */
+export const donationPage = (lang: string, donationUrl: string | null) => (lang === 'en' ? DONATION_URL_EN : donationUrl)
+
 export function DonationFrame() {
   const { settings: SETTINGS } = useContent()
   const { lang } = useLang()
   const t = useT().support
-  const url = lang === 'en' ? DONATION_URL_EN : SETTINGS.donationUrl!
+  const url = donationPage(lang, SETTINGS.donationUrl)!
   return (
     <div className="mt-10">
       {lang !== 'en' && t.frameLangNote && <p className="mb-3 text-base">{t.frameLangNote}</p>}

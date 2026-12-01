@@ -153,22 +153,28 @@ export const SUPPORT = {
   notLive: 'התמיכה המקוונת בפסטיבל עדיין לא פעילה. נעדכן כאן ברגע שתיפתח. בינתיים אפשר לפנות אלינו באינסטגרם.',
 }
 
-// Crowdfunding view of the support page (Headstart-style): a progress bar, supporter count, days left and support tiers.
-// The payment page cannot report back, so goal / raised / backers are typed in by the team in the admin.
-// Nothing is invented: with no goal the progress block stays hidden, and tiers carry no promised perks until the team writes them.
+// Crowdfunding view of the support page (Headstart-style): progress toward the goal, supporters, days left and the
+// support levels with their rewards. Choosing a level sends the visitor to Kol HaNeshama's iCredit payment page with the
+// amount already filled in (api/donate.ts). Payments confirmed by iCredit are counted automatically; `raised` and
+// `backers` here are only additions the team types in by hand (support that did not go through the site).
+export type Reward = { id: string; amount: number; title: string; desc: string; perks: string[] }
 export const CAMPAIGN = {
   enabled: true,
-  goal: null as number | null, // ₪; empty hides the progress bar
-  raised: 0, // ₪ raised so far (typed in by the team)
-  backers: 0, // number of supporters (typed in by the team)
+  goal: 30000 as number | null, // ₪; empty hides the progress bar
+  raised: 0, // ₪ received outside the site (cash, transfer), added to the automatic count
+  backers: 0, // supporters outside the site, added to the automatic count
   endDate: null as string | null, // yyyy-mm-dd, the campaign's last day; empty hides the countdown
-  rewardsTitle: 'בוחרים איך לתמוך',
+  rewardsTitle: 'בוחרים מדרגת תמיכה',
+  customAmount: true, // offer "any other amount" next to the levels
   rewards: [
-    { id: 'spark', amount: 36, title: 'ניצוץ', desc: '' },
-    { id: 'flame', amount: 72, title: 'להבה', desc: '' },
-    { id: 'bonfire', amount: 180, title: 'מדורה', desc: '' },
-    { id: 'blaze', amount: 360, title: 'מדורה גדולה', desc: '' },
-  ] as { id: string; amount: number; title: string; desc: string }[],
+    { id: 'spark', amount: 50, title: 'ניצוץ', desc: 'תודה שאתם עוזרים לנו להדליק את המדורה.', perks: [] },
+    { id: 'flame', amount: 100, title: 'להבה', desc: '', perks: ['כרטיס כניסה אחד.'] },
+    { id: 'chai', amount: 180, title: 'עשר חי', desc: '', perks: ['שני כרטיסי כניסה.'] },
+    { id: 'circle', amount: 360, title: 'מעגל שלם', desc: '', perks: ['שני כרטיסי כניסה.', 'הדפס עותק של אחת מיצירות האמנים בפסטיבל.'] },
+    { id: 'taryag', amount: 613, title: 'תרי״ג', desc: '', perks: ['שני כרטיסי כניסה.', 'הדפס עותק של אחת מיצירות האמנים בפסטיבל.', 'ספר במתנה.'] },
+    { id: 'hundred-chai', amount: 1800, title: 'מאה פעמים חי', desc: '', perks: ['תומכים רשמיים של הפסטיבל.', 'זוג כרטיסי כניסה.', 'הכרה באתר ובחומרי הפרסום של הפסטיבל.', 'הכרת תודה במעמד הפסטיבל.'] },
+    { id: 'fire-lighters', amount: 5000, title: 'מדליקי המדורות', desc: '', perks: ['תומכים רשמיים של הפסטיבל.', 'זוג כרטיסי כניסה.', 'הכרה בולטת באתר ובחומרי הפסטיבל.', 'הדפס עותק של אחת מיצירות האמנים בפסטיבל.', 'כד בעבודת יד, שנוצר במיוחד עבור תומכי מדורות.'] },
+  ] as Reward[],
 }
 
 export const FINAL_CTA = {

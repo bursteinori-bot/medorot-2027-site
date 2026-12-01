@@ -28,7 +28,7 @@ export type EnContent = {
   }
   spaces: Record<'galleries' | 'hall' | 'patio', Space>
   support: { title: string; paragraphs: string[]; closing: string; button: string; notLive: string }
-  campaign: { rewardsTitle: string; rewards: Record<string, { title: string; desc: string }> } // support tiers by id
+  campaign: { rewardsTitle: string; rewards: Record<string, { title: string; desc: string; perks: string[] }> } // support tiers by id
   finalCta: { text: string; button: string }
   confirmation: { title: string; lines: string[] }
   partners: Record<string, string> // partner name by logo file name
@@ -153,12 +153,15 @@ export const EN_SEED: EnContent = {
     notLive: 'Online support isn’t open yet. We’ll update this page as soon as it is. In the meantime, you can reach us on Instagram.',
   },
   campaign: {
-    rewardsTitle: 'Choose how to support',
+    rewardsTitle: 'Choose your level of support',
     rewards: {
-      spark: { title: 'Spark', desc: '' },
-      flame: { title: 'Flame', desc: '' },
-      bonfire: { title: 'Bonfire', desc: '' },
-      blaze: { title: 'Great bonfire', desc: '' },
+      spark: { title: 'Spark', desc: 'Thank you for helping us light the bonfire.', perks: [] },
+      flame: { title: 'Flame', desc: '', perks: ['One admission ticket.'] },
+      chai: { title: 'Ten Chai', desc: '', perks: ['Two admission tickets.'] },
+      circle: { title: 'Full Circle', desc: '', perks: ['Two admission tickets.', 'A print of a work by one of the festival artists.'] },
+      taryag: { title: 'Taryag (613)', desc: '', perks: ['Two admission tickets.', 'A print of a work by one of the festival artists.', 'A book, as a gift.'] },
+      'hundred-chai': { title: 'A Hundred Times Chai', desc: '', perks: ['Official supporters of the festival.', 'A pair of admission tickets.', 'Recognition on the website and in the festival’s publicity.', 'Thanks at the festival itself.'] },
+      'fire-lighters': { title: 'Fire Lighters', desc: '', perks: ['Official supporters of the festival.', 'A pair of admission tickets.', 'Prominent recognition on the website and in the festival materials.', 'A print of a work by one of the festival artists.', 'A handmade jug, made especially for Medorot’s supporters.'] },
     },
   },
   finalCta: {
