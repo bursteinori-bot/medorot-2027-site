@@ -39,6 +39,7 @@ export const adminHe = {
     applications: 'הגשות',
     content: 'ניהול תוכן האתר',
     analytics: 'שימושיות',
+    donations: 'יומן תשלומים',
     users: 'משתמשים',
     password: 'סיסמה',
     publicSite: 'לאתר הציבורי ↗',
@@ -171,6 +172,23 @@ export const adminHe = {
     done: 'הסיסמה הוחלפה.',
   },
 
+  donations: {
+    title: 'יומן תשלומים',
+    intro: 'כל לחיצה על מדרגת תמיכה שפתחה טופס תשלום, וכל תשלום שהתקבל. רק תשלום ש-iCredit אישר ("שולם") נספר במד באתר.',
+    notConfigured: 'החיבור לתשלום עם סכום ממולא עוד לא הוגדר (חסר ICREDIT_GROUP_TOKEN). עד אז המבקרים מקבלים את טופס התרומה הרגיל, והתשלומים לא נרשמים כאן.',
+    empty: 'עוד אין תשלומים.',
+    paidTotal: 'שולם ואושר',
+    paidCount: 'תשלומים מאושרים',
+    opened: 'טפסים שנפתחו (30 יום)',
+    when: 'מתי',
+    level: 'מדרגה',
+    amount: 'סכום',
+    status: 'מצב',
+    saleId: 'מזהה iCredit',
+    custom: 'סכום אחר',
+    statuses: { pending: 'נפתח טופס, לא שולם', notified: 'התקבלה הודעה, ממתין לאימות', paid: 'שולם', rejected: 'לא אושר' },
+  },
+
   users: {
     title: 'משתמשים והרשאות',
     invite: 'הזמנת חבר.ת צוות',
@@ -235,7 +253,7 @@ export const adminHe = {
     devices: { mobile: 'טלפון', tablet: 'טאבלט', desktop: 'מחשב' } as Record<string, string>,
     eventNames: {
       sculpture_shuffle: 'ערבבו את הפסל', sculpture_swap: 'החליפו חלק בפסל', photo_open: 'צפו בצילומי המרחבים', outbound: 'לחצו על האינסטגרם',
-      donation_click: 'לחצו על תמיכה בפסטיבל', donation_return: 'חזרו מעמוד התשלום', donation_amount: 'בחרו סכום לתמיכה', form_submitted: 'שלחו הצעה', form_error: 'נתקלו בשגיאה בשליחה', cta: 'לחצו על כפתור',
+      donation_click: 'לחצו על תמיכה בפסטיבל', donation_return: 'חזרו מעמוד התשלום', donation_fallback: 'קיבלו את טופס התרומה הרגיל (בלי סכום ממולא)', donation_frame_loaded: 'טופס התשלום נטען', donation_amount: 'בחרו סכום לתמיכה', form_submitted: 'שלחו הצעה', form_error: 'נתקלו בשגיאה בשליחה', cta: 'לחצו על כפתור',
     } as Record<string, string>,
     sources: { direct: 'כניסה ישירה / קישור שנשלח', instagram: 'אינסטגרם', facebook: 'פייסבוק', whatsapp: 'וואטסאפ', google: 'גוגל', x: 'X / טוויטר', linkedin: 'לינקדאין' },
   },

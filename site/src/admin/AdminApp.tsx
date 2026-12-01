@@ -8,6 +8,7 @@ import Settings from './Settings'
 import Applications from './Applications'
 import ContentEditor from './ContentEditor'
 import Dashboard from './Dashboard'
+import Donations from './Donations'
 import Users from './Users'
 import { AdminLangToggle, Button, Field, Notice, Spinner, inputCls } from './ui'
 
@@ -63,6 +64,7 @@ function Shell() {
           <NavLink end to={withLang('/admin')} className={link}>{s.dashboard}</NavLink>
           {reviewer && <NavLink to={withLang('/admin/applications')} className={link}>{s.applications}</NavLink>}
           {editor && <NavLink to={withLang('/admin/content')} className={link}>{s.content}</NavLink>}
+          {editor && <NavLink to={withLang('/admin/donations')} className={link}>{s.donations}</NavLink>}
           <NavLink to={withLang('/admin/analytics')} className={link}>{s.analytics}</NavLink>
           {me.role === 'admin' && <NavLink to={withLang('/admin/users')} className={link}>{s.users}</NavLink>}
           <NavLink to={withLang('/admin/settings')} className={link}>{s.password}</NavLink>
@@ -81,6 +83,7 @@ function Shell() {
           {reviewer && <Route path="applications/:id" element={<ApplicationDetail />} />}
           {editor && <Route path="content" element={<ContentEditor />} />}
           {me.role === 'admin' && <Route path="users" element={<Users />} />}
+          {editor && <Route path="donations" element={<Donations />} />}
           <Route path="analytics" element={<Analytics />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<Navigate to={withLang('/admin')} replace />} />

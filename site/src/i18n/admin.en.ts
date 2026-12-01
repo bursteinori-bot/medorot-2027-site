@@ -44,6 +44,7 @@ export const adminEn: AdminDict = {
     applications: 'Applications',
     content: 'Website content',
     analytics: 'Usage',
+    donations: 'Payments log',
     users: 'Users',
     password: 'Password',
     publicSite: 'Public website ↗',
@@ -176,6 +177,23 @@ export const adminEn: AdminDict = {
     done: 'Your password was changed.',
   },
 
+  donations: {
+    title: 'Payments log',
+    intro: 'Every support level that opened a payment form, and every payment received. Only payments confirmed by iCredit (“Paid”) count on the site’s progress bar.',
+    notConfigured: 'Pre-filled payment isn’t connected yet (ICREDIT_GROUP_TOKEN is missing). Until then visitors get the regular donation form, and payments are not recorded here.',
+    empty: 'No payments yet.',
+    paidTotal: 'Paid and confirmed',
+    paidCount: 'Confirmed payments',
+    opened: 'Forms opened (30 days)',
+    when: 'When',
+    level: 'Level',
+    amount: 'Amount',
+    status: 'Status',
+    saleId: 'iCredit ID',
+    custom: 'Another amount',
+    statuses: { pending: 'Form opened, not paid', notified: 'Notified, awaiting confirmation', paid: 'Paid', rejected: 'Not confirmed' },
+  },
+
   users: {
     title: 'Users and permissions',
     invite: 'Invite a team member',
@@ -240,7 +258,7 @@ export const adminEn: AdminDict = {
     devices: { mobile: 'Phone', tablet: 'Tablet', desktop: 'Computer' },
     eventNames: {
       sculpture_shuffle: 'Shuffled the sculpture', sculpture_swap: 'Swapped a sculpture part', photo_open: 'Viewed photos of the spaces', outbound: 'Clicked the Instagram link',
-      donation_click: 'Clicked “Support the festival”', donation_return: 'Came back from the payment page', donation_amount: 'Chose a support amount', form_submitted: 'Sent a proposal', form_error: 'Hit an error while sending', cta: 'Clicked a button',
+      donation_click: 'Clicked “Support the festival”', donation_return: 'Came back from the payment page', donation_fallback: 'Got the regular donation form (amount not filled in)', donation_frame_loaded: 'Payment form loaded', donation_amount: 'Chose a support amount', form_submitted: 'Sent a proposal', form_error: 'Hit an error while sending', cta: 'Clicked a button',
     },
     sources: { direct: 'Direct visit / shared link', instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', google: 'Google', x: 'X / Twitter', linkedin: 'LinkedIn' },
   },

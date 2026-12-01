@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { track } from '../analytics'
 import { useContent } from '../cms/content'
-import type { Reward } from '../content'
+import { DONATION_COMMENT, type Reward } from '../content'
 import { useLang, useT } from '../i18n/lang'
 import { donationPage } from './Donation'
 
@@ -40,7 +40,9 @@ export function SupportCampaign() {
   const num = (n: number) => n.toLocaleString(lang === 'en' ? 'en-US' : 'he-IL')
   const [online, setOnline] = useState<Totals>(ZERO)
   const [busy, setBusy] = useState<string | null>(null) // tier id (or 'custom') being sent to payment
-  const [fallback, setFallback] = useState<{ amount: number; url: string } | null>(null)
+  // the payment step, shown inside the page: iCredit's page with the amount filled in (prefilled), or, until the payment
+  // connection is set up, Kol HaNeshama's existing donation page with "תרומה עבור" filled in and the amount to type
+  const [checkout, setCheckout] = useState<{ amount: number; title: string; url: string; prefilled: boolean } | null>(null)
   const [custom, setCustom] = useState('')
   const [returned] = useState(() => {
     const q = new URLSearchParams(window.location.search)
@@ -60,7 +62,7 @@ export function SupportCampaign() {
   }, [])
   // back from iCredit: show the result where the visitor is looking, and drop it from the address so a reload doesn't repeat it
   const banner = useRef<HTMLDivElement>(null)
-  const alertBox = useRef<HTMLDivElement>(null)
+  const checkoutBox = useRef<HTMLElement>(null)
   useEffect(() => {
     if (!returned) return
     track('donation_return', { result: returned })
@@ -71,8 +73,10 @@ export function SupportCampaign() {
     window.history.replaceState(window.history.state, '', u)
   }, [returned])
   useEffect(() => {
-    if (fallback) alertBox.current?.scrollIntoView({ block: 'center', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-  }, [fallback])
+    if (!checkout) return
+    checkoutBox.current?.scrollIntoView({ block: 'start', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    checkoutBox.current?.focus({ preventScroll: true })
+  }, [checkout])
 
   const raised = online.raised + (C.raised || 0)
   const backers = online.backers + (C.backers || 0)
@@ -80,11 +84,19 @@ export function SupportCampaign() {
   const pct = goal ? Math.floor((raised / goal) * 100) : 0
   const left = daysLeft(C.endDate)
 
+  // the existing donation page, with its "תרומה עבור" field (English page: "Purpose") naming the level and amount
+  const plainPage = (amount: number, title: string) => {
+    const u = new URL(donationPage(lang, S.donationUrl)!)
+    if (lang === 'en') u.searchParams.set('Custom3', `Support for Medorot Festival 2027 · ${title} (₪${amount})`)
+    else u.searchParams.set('Comments', `${DONATION_COMMENT} · ${title} (${amount} ₪)`)
+    return u.toString()
+  }
   const pay = async (key: string, amount: number, tier?: Reward) => {
     if (!live || busy) return
     setBusy(key)
-    setFallback(null)
+    const title = tier?.title ?? t.customTitle
     track('donation_click', { amount, tier: tier?.id ?? 'custom' })
+    let next: typeof checkout = null
     try {
       const r = await fetch('/api/donate', {
         method: 'POST',
@@ -92,15 +104,12 @@ export function SupportCampaign() {
         body: JSON.stringify(tier ? { tier: tier.id, lang } : { amount, lang }),
       })
       const d = await r.json().catch(() => null)
-      if (r.ok && d?.url) {
-        window.location.assign(d.url)
-        return // keep "redirecting" on screen while the browser leaves
-      }
+      if (r.ok && d?.url) next = { amount, title, url: d.url, prefilled: true }
+      else track('donation_fallback', { reason: d?.code ?? String(r.status) })
     } catch {
-      /* network: fall back below */
+      track('donation_fallback', { reason: 'network' })
     }
-    // not connected yet (or the provider failed): the plain page, where the visitor types the amount
-    setFallback({ amount, url: donationPage(lang, S.donationUrl)! })
+    setCheckout(next ?? { amount, title, url: plainPage(amount, title), prefilled: false })
     setBusy(null)
   }
   const customAmount = Number(custom)
@@ -109,7 +118,7 @@ export function SupportCampaign() {
   return (
     <div className="mt-10 space-y-10">
       {returned && (
-        <div ref={banner} role="status" className={`scroll-mt-6 border-2 border-black p-5 md:p-6 ${returned === 'paid' ? 'bg-black text-[color:var(--paper)]' : 'bg-white'}`}>
+        <div ref={banner} role="status" className={`scroll-mt-36 border-2 border-black p-5 md:p-6 ${returned === 'paid' ? 'bg-black text-[color:var(--paper)]' : 'bg-white'}`}>
           {returned === 'paid' ? (
             <>
               <p className="text-2xl md:text-3xl font-black">{t.thanksTitle}</p>
@@ -148,7 +157,39 @@ export function SupportCampaign() {
         </section>
       )}
 
-      {C.rewards.length > 0 && (
+      {checkout && (
+        <section ref={checkoutBox} tabIndex={-1} aria-labelledby="checkout-title" className="scroll-mt-36 outline-none">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-lg">{t.checkoutLead}</p>
+              <h3 id="checkout-title" className="text-3xl md:text-4xl font-black">{checkout.title} · <span className="tabular-nums">{t.amount(num(checkout.amount))}</span></h3>
+            </div>
+            <button type="button" onClick={() => setCheckout(null)} className="min-h-12 px-5 border-2 border-black bg-white text-lg font-bold">{t.changeLevel}</button>
+          </div>
+          <p className={`mt-4 text-lg ${checkout.prefilled ? '' : 'p-4 border-2 border-black bg-white font-bold'}`}>{checkout.prefilled ? t.prefilled : t.fallback(num(checkout.amount))}</p>
+          {!checkout.prefilled && lang !== 'en' && t.frameLangNote && <p className="mt-2 text-base">{t.frameLangNote}</p>}
+          <div className="mt-4 border-2 border-black bg-white">
+            <iframe
+              key={checkout.url}
+              src={checkout.url}
+              title={t.frameTitle}
+              allow="payment"
+              referrerPolicy="strict-origin-when-cross-origin"
+              onLoad={() => track('donation_frame_loaded')}
+              className={`block w-full border-0 bg-white ${checkout.prefilled ? 'h-[1450px] md:h-[1300px]' : lang === 'en' ? 'h-[2150px] md:h-[1950px]' : 'h-[1620px] md:h-[1520px]'}`}
+            />
+          </div>
+          <p className="mt-4 text-base opacity-80">
+            {t.trust}{' '}
+            <a href={checkout.url} target="_blank" rel="noopener noreferrer" onClick={() => track('donation_click', { from: 'fallback' })} className="underline underline-offset-4">
+              {t.openSeparately}
+              <span className="sr-only"> {t.opensNewWindow}</span>
+            </a>
+          </p>
+        </section>
+      )}
+
+      {!checkout && C.rewards.length > 0 && (
         <section aria-labelledby="rewards-title">
           <h3 id="rewards-title" className="text-3xl md:text-4xl font-black">{C.rewardsTitle}</h3>
           <p className="mt-2 text-lg">{live ? t.rewardsHint : SUPPORT.notLive}</p>
@@ -175,7 +216,7 @@ export function SupportCampaign() {
                       onClick={() => pay(r.id, r.amount, r)}
                       className="w-full min-h-14 px-4 bg-black text-[color:var(--paper)] text-xl font-bold disabled:opacity-40 disabled:cursor-not-allowed"
                     >
-                      {busy === r.id ? t.redirecting : t.supportFor(num(r.amount))}
+                      {busy === r.id ? t.opening : t.supportFor(num(r.amount))}
                     </button>
                   </div>
                 </li>
@@ -204,22 +245,12 @@ export function SupportCampaign() {
                     onClick={() => pay('custom', customAmount)}
                     className="w-full min-h-14 px-4 bg-black text-[color:var(--paper)] text-xl font-bold disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    {busy === 'custom' ? t.redirecting : t.supportFor(customOk ? num(customAmount) : '…')}
+                    {busy === 'custom' ? t.opening : t.supportFor(customOk ? num(customAmount) : '…')}
                   </button>
                 </div>
               </li>
             )}
           </ul>
-          {fallback && (
-            <div ref={alertBox} role="alert" className="mt-5 border-2 border-black bg-[var(--accent)] p-5">
-              <p className="text-xl font-bold">{t.fallback(num(fallback.amount))}</p>
-              <a href={fallback.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center min-h-12 px-6 bg-black text-[color:var(--paper)] text-xl font-bold">
-                {t.openPayment}
-                <span className="sr-only"> {t.opensNewWindow}</span>
-                <span aria-hidden className="ms-2">↗</span>
-              </a>
-            </div>
-          )}
           {live && <p className="mt-5 text-base opacity-80">{t.trust}</p>}
         </section>
       )}

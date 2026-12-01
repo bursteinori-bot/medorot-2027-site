@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { SEED } from '../src/content.js'
 import { uiOverridesSchema } from '../src/shared/uiOverrides.js'
 import { type Admin, type Role, canPublish, currentAdmin, endSession, hasRole, hashPassword, newToken, startSession, verifyPassword } from './_lib/auth.js'
+import { icreditToken, verifyPending } from './_lib/donations.js'
 import { fail, ipHash, isUuid, json, sql } from './_lib/server.js'
 
 const STATUSES = ['new', 'in_review', 'shortlisted', 'accepted', 'rejected', 'needs_info'] as const
@@ -338,7 +339,22 @@ const removeUser = need(['admin'], async ({ admin, body }) => {
   return json({ ok: true })
 })
 
-const GET_ROUTES: Record<string, Handler> = { me, analytics, stats, applications: list, application: detail, file, export: exportCsv, content: contentState, preview: contentPreview, users }
+// ───────────── payments log (crowdfunding page) ─────────────
+const donations: Handler = need(['admin', 'editor'], async () => {
+  await verifyPending({ limit: 20 }).catch((e) => console.error('admin donations: verify', e))
+  try {
+    const rows = await sql()`select id, created_at, tier, amount::float, status, sale_id, paid_amount::float, paid_at from donations
+                             where status <> 'pending' or created_at > now() - interval '30 days' order by created_at desc limit 500`
+    const [t] = await sql()`select coalesce(sum(paid_amount) filter (where status = 'paid'), 0)::float as paid, count(*) filter (where status = 'paid')::int as count,
+                                   count(*) filter (where created_at > now() - interval '30 days')::int as opened from donations`
+    return json({ configured: !!icreditToken(), rows, totals: t })
+  } catch (e) {
+    console.error('admin donations', e) // table missing until migration 003 runs
+    return json({ configured: !!icreditToken(), rows: [], totals: { paid: 0, count: 0, opened: 0 }, missingTable: true })
+  }
+})
+
+const GET_ROUTES: Record<string, Handler> = { me, analytics, donations, stats, applications: list, application: detail, file, export: exportCsv, content: contentState, preview: contentPreview, users }
 const POST_ROUTES: Record<string, Handler> = { logout, 'change-password': changePassword, status: setStatus, note: addNote, correction: addCorrection, 'content-save': contentSave, 'content-publish': contentPublish, 'content-restore': contentRestore, media: mediaUpload, invite, 'user-update': updateUser, 'user-remove': removeUser }
 
 async function route(req: Request, method: 'GET' | 'POST') {

@@ -11,6 +11,8 @@ import { fieldCodes, fieldErrors, startSchema } from '../src/shared/application'
 import { SEED } from '../src/content'
 import { uiOverridesSchema } from '../src/shared/uiOverrides'
 
+type MockDonation = { id: string; tier: string | null; amount: number; status: 'pending' | 'paid'; created_at: string }
+const donations = new Map<string, MockDonation>()
 type App = { id: string; key: string; status: 'draft' | 'new'; files: { name: string; size: number }[]; received: Map<number, number> }
 
 const readBody = (req: IncomingMessage) =>
@@ -137,6 +139,40 @@ export function mockApi(): Plugin {
         }
         if (url === '/__mock/applications') return send(res, 200, [...submissions.values()].map((a) => ({ id: a.id, status: a.status, files: a.files, received: [...a.received.entries()] })))
 
+        // ───────────── crowdfunding payments (/api/donate) ─────────────
+        // MOCK_ICREDIT=1 imitates a connected iCredit account: the "payment page" is a small local form whose Pay button
+        // goes through the same return route as the real one. Without it, POST answers notConfigured (the fallback).
+        if (url.startsWith('/api/donate')) {
+          const q = new URL(url, 'http://x').searchParams
+          if (req.method === 'GET' && q.has('return')) {
+            const paid = q.get('return') === 'paid'
+            const d = donations.get(q.get('id') ?? '')
+            if (paid && d) d.status = 'paid'
+            res.setHeader('content-type', 'text/html; charset=utf-8')
+            return res.end(`<script>(window.top||window).location.replace(${JSON.stringify(`/support?${q.get('lang') === 'en' ? 'lang=en&' : ''}${paid ? 'paid=1' : 'payment=failed'}`)})</script>`)
+          }
+          if (req.method === 'GET') {
+            const paid = [...donations.values()].filter((d) => d.status === 'paid')
+            const tiers: Record<string, number> = {}
+            for (const d of paid) if (d.tier) tiers[d.tier] = (tiers[d.tier] ?? 0) + 1
+            return send(res, 200, { raised: paid.reduce((a, d) => a + d.amount, 0), backers: paid.length, tiers })
+          }
+          if (!process.env.MOCK_ICREDIT) return send(res, 503, { error: 'התשלום המקוון עוד לא מחובר.', code: 'notConfigured' })
+          const b = JSON.parse((await readBody(req)).toString() || '{}')
+          const tier = SEED.campaign.rewards.find((r) => r.id === b.tier)
+          const amount = tier?.amount ?? Number(b.amount)
+          const id = randomUUID()
+          donations.set(id, { id, tier: tier?.id ?? null, amount, status: 'pending', created_at: new Date().toISOString() })
+          console.log('[mock] donate', id, tier?.id ?? 'custom', amount)
+          return send(res, 200, { id, url: `/__mock_icredit?id=${id}&amount=${amount}&lang=${b.lang ?? 'he'}` })
+        }
+        if (url.startsWith('/__mock_icredit')) {
+          const q = new URL(url, 'http://x').searchParams
+          res.setHeader('content-type', 'text/html; charset=utf-8')
+          return res.end(`<body dir="rtl" style="font:18px sans-serif;padding:24px"><h2>דף תשלום (מדומה)</h2><p>סכום לתשלום: <b>${Number(q.get('amount'))} ₪</b></p>
+            <a href="/api/donate?return=paid&id=${q.get('id')}&lang=${q.get('lang')}">לתשלום</a> · <a href="/api/donate?return=failed&id=${q.get('id')}&lang=${q.get('lang')}">כישלון</a></body>`)
+        }
+
         // ───────────── admin (/api/admin?route=…) ─────────────
         if (url.startsWith('/api/media?')) {
           const m = media.get(new URL(url, 'http://x').searchParams.get('id') ?? '')
@@ -217,6 +253,11 @@ export function mockApi(): Plugin {
             if (String(body.next ?? '').length < 10) return fail(res, 400, 'הסיסמה החדשה צריכה להיות באורך 10 תווים לפחות.', 'newPasswordTooShort')
             if (body.current === 'wrong') return fail(res, 400, 'הסיסמה הנוכחית לא נכונה.', 'wrongCurrentPassword')
             return send(res, 200, { ok: true })
+          case 'GET donations': {
+            const rows = [...donations.values()].map((d) => ({ ...d, sale_id: d.status === 'paid' ? `mock-${d.id.slice(0, 8)}` : null, paid_amount: d.status === 'paid' ? d.amount : null, paid_at: d.status === 'paid' ? d.created_at : null })).reverse()
+            const paid = rows.filter((r) => r.status === 'paid')
+            return send(res, 200, { configured: !!process.env.MOCK_ICREDIT, rows, totals: { paid: paid.reduce((a, r) => a + r.amount, 0), count: paid.length, opened: rows.length } })
+          }
           case 'GET analytics':
             return send(res, 200, analytics(Math.min(365, Math.max(1, Number(q.get('days')) || 30))))
           case 'GET content': {
