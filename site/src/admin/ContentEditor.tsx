@@ -18,7 +18,7 @@ import { Button, Card, Field, Notice, PageTitle, Spinner, inputCls } from './ui'
 // English (src/i18n/localize.ts), which is shown as the field's placeholder.
 
 type Path = (string | number)[]
-type Kind = 'text' | 'textarea' | 'list' | 'bool' | 'url' | 'stages' | 'photos' | 'amounts' | 'nav' | 'partners' | 'legal'
+type Kind = 'text' | 'textarea' | 'list' | 'bool' | 'url' | 'stages' | 'photos' | 'amounts' | 'nav' | 'partners' | 'legal' | 'number' | 'date' | 'rewards'
 // en: true = the English text lives at ['en', ...path]; a function = its own English path; absent = shared by both languages
 type FieldDef = { path: Path; label: string; kind?: Kind; hint?: string; dir?: 'ltr'; en?: true | ((c: StoredContent) => Path) }
 type CT = AdminDict['content']
@@ -91,6 +91,13 @@ const buildSections = (t: CT): Section[] => {
     {
       id: 'support',
       fields: [
+        { path: ['campaign', 'enabled'], label: f.campaignEnabled, kind: 'bool', hint: f.campaignEnabledHint },
+        { path: ['campaign', 'goal'], label: f.goal, kind: 'number', hint: f.goalHint },
+        { path: ['campaign', 'raised'], label: f.raised, kind: 'number', hint: f.raisedHint },
+        { path: ['campaign', 'backers'], label: f.backers, kind: 'number' },
+        { path: ['campaign', 'endDate'], label: f.endDate, kind: 'date', hint: f.endDateHint },
+        { path: ['campaign', 'rewardsTitle'], label: f.rewardsTitle, en: true },
+        { path: ['campaign', 'rewards'], label: f.rewards, kind: 'rewards', hint: f.rewardsHint, en: true },
         { path: ['support', 'title'], label: f.title, en: true },
         { path: ['support', 'paragraphs'], label: f.paragraphs, kind: 'list', en: true },
         { path: ['support', 'closing'], label: f.closing, en: true },
@@ -193,7 +200,7 @@ export default function ContentEditor() {
   const load = () =>
     apiGet<{ current: { id: string | null; content: StoredContent; status: string }; versions: Version[] }>('content').then((d) => {
       // fill fields added to the seed after this version was saved (the saved `en` overrides come along as they are)
-      setContent({ ...SEED, ...d.current.content, legal: { ...SEED.legal, ...(d.current.content.legal ?? {}) }, ui: cleanUi(d.current.content.ui) })
+      setContent({ ...SEED, ...d.current.content, legal: { ...SEED.legal, ...(d.current.content.legal ?? {}) }, campaign: { ...SEED.campaign, ...(d.current.content.campaign ?? {}) }, ui: cleanUi(d.current.content.ui) })
       setDraftId(d.current.status === 'draft' ? d.current.id : null)
       setStatus(d.current.status)
       setVersions(d.versions)
@@ -390,6 +397,35 @@ function Editor({ def, value, onChange }: { def: FieldDef; value: unknown; onCha
       </Field>
     )
   }
+  if (kind === 'number' || kind === 'date')
+    return (
+      <Field label={def.label} hint={def.hint} id={id}>
+        {kind === 'number' ? (
+          <input id={id} dir="ltr" inputMode="numeric" className={`${inputCls} max-w-48`} value={value == null ? '' : String(value)} onChange={(e) => { const d = e.target.value.replace(/\D/g, ''); onChange(d ? Number(d) : def.path[1] === 'goal' ? null : 0) }} />
+        ) : (
+          <input id={id} dir="ltr" type="date" className={`${inputCls} max-w-48`} value={(value as string | null) ?? ''} onChange={(e) => onChange(e.target.value || null)} />
+        )}
+      </Field>
+    )
+  if (kind === 'rewards') {
+    const arr = (value as { id: string; amount: number; title: string; desc: string }[]) ?? []
+    return (
+      <Field label={def.label} hint={def.hint}>
+        <ListEditor
+          items={arr}
+          onChange={onChange}
+          render={(v, set) => (
+            <div className="grid sm:grid-cols-[8rem_1fr] gap-2">
+              <input aria-label={t.f.rewardAmount} dir="ltr" inputMode="numeric" placeholder={t.f.rewardAmount} className={inputCls} value={v.amount || ''} onChange={(e) => set({ ...v, amount: Number(e.target.value.replace(/\D/g, '')) || 0 })} />
+              <input aria-label={t.f.rewardTitle} {...he} placeholder={t.f.rewardTitle} className={inputCls} value={v.title} onChange={(e) => set({ ...v, title: e.target.value })} />
+              <textarea aria-label={t.f.rewardDesc} {...he} placeholder={t.f.rewardDesc} className={`${inputCls} min-h-16 sm:col-span-2`} value={v.desc} onChange={(e) => set({ ...v, desc: e.target.value })} />
+            </div>
+          )}
+          adder={<Button variant="ghost" onClick={() => onChange([...arr, { id: `r${Date.now().toString(36)}`, amount: 0, title: '', desc: '' }])}>{t.f.rewardAdd}</Button>}
+        />
+      </Field>
+    )
+  }
   if (kind === 'amounts')
     return (
       <Field label={def.label} hint={def.hint} id={id}>
@@ -516,6 +552,27 @@ function EnEditor({ def, c, loc, put }: { def: FieldDef; c: StoredContent; loc: 
       </Field>
     )
   }
+
+  if (kind === 'rewards')
+    return (
+      <Field label={def.label}>
+        <div className="space-y-3">
+          {c.campaign.rewards.map((r, i) => {
+            const p = ['en', 'campaign', 'rewards', r.id]
+            const ph = loc.campaign.rewards[i]
+            return (
+              <div key={r.id} className="grid sm:grid-cols-[10rem_1fr] gap-2 items-start">
+                <span className="font-bold" dir="rtl" lang="he">{r.amount} ₪ · {r.title}</span>
+                <div className="space-y-2">
+                  <input aria-label={t.f.enReward(r.title)} {...EN} className={inputCls} placeholder={ph?.title} value={str(get(c, [...p, 'title']))} onChange={(e) => put([...p, 'title'], orUndef(e.target.value))} />
+                  {r.desc && <input aria-label={t.f.enRewardDesc(r.title)} {...EN} className={inputCls} placeholder={ph?.desc} value={str(get(c, [...p, 'desc']))} onChange={(e) => put([...p, 'desc'], orUndef(e.target.value))} />}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </Field>
+    )
 
   if (kind === 'stages')
     return (

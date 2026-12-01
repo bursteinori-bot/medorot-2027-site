@@ -28,6 +28,7 @@ export type EnContent = {
   }
   spaces: Record<'galleries' | 'hall' | 'patio', Space>
   support: { title: string; paragraphs: string[]; closing: string; button: string; notLive: string }
+  campaign: { rewardsTitle: string; rewards: Record<string, { title: string; desc: string }> } // support tiers by id
   finalCta: { text: string; button: string }
   confirmation: { title: string; lines: string[] }
   partners: Record<string, string> // partner name by logo file name
@@ -150,6 +151,15 @@ export const EN_SEED: EnContent = {
     closing: 'Join us and become a partner in creation.',
     button: 'Support the festival',
     notLive: 'Online support isn’t open yet. We’ll update this page as soon as it is. In the meantime, you can reach us on Instagram.',
+  },
+  campaign: {
+    rewardsTitle: 'Choose how to support',
+    rewards: {
+      spark: { title: 'Spark', desc: '' },
+      flame: { title: 'Flame', desc: '' },
+      bonfire: { title: 'Bonfire', desc: '' },
+      blaze: { title: 'Great bonfire', desc: '' },
+    },
   },
   finalCta: {
     text: 'Got an idea? Make way for it, and send it in.',

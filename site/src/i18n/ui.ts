@@ -24,6 +24,8 @@ export const FN_PARAMS: Record<string, string[]> = {
   'site.photosHint': ['n'],
   'support.amount': ['n'],
   'support.chosen': ['n'],
+  'support.goalOf': ['n'],
+  'support.chosenBelow': ['n'],
   'support.instagram': ['handle'],
   'sculpture.swap': ['part'],
   'form.stepStatus': ['n', 'name'],

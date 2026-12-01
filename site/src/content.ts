@@ -153,6 +153,24 @@ export const SUPPORT = {
   notLive: 'התמיכה המקוונת בפסטיבל עדיין לא פעילה. נעדכן כאן ברגע שתיפתח. בינתיים אפשר לפנות אלינו באינסטגרם.',
 }
 
+// Crowdfunding view of the support page (Headstart-style): a progress bar, supporter count, days left and support tiers.
+// The payment page cannot report back, so goal / raised / backers are typed in by the team in the admin.
+// Nothing is invented: with no goal the progress block stays hidden, and tiers carry no promised perks until the team writes them.
+export const CAMPAIGN = {
+  enabled: true,
+  goal: null as number | null, // ₪; empty hides the progress bar
+  raised: 0, // ₪ raised so far (typed in by the team)
+  backers: 0, // number of supporters (typed in by the team)
+  endDate: null as string | null, // yyyy-mm-dd, the campaign's last day; empty hides the countdown
+  rewardsTitle: 'בוחרים איך לתמוך',
+  rewards: [
+    { id: 'spark', amount: 36, title: 'ניצוץ', desc: '' },
+    { id: 'flame', amount: 72, title: 'להבה', desc: '' },
+    { id: 'bonfire', amount: 180, title: 'מדורה', desc: '' },
+    { id: 'blaze', amount: 360, title: 'מדורה גדולה', desc: '' },
+  ] as { id: string; amount: number; title: string; desc: string }[],
+}
+
 export const FINAL_CTA = {
   text: 'יש לכם רעיון? פַּנּוּ דֶּרֶךְ והגישו אותו.',
   button: 'להגשת הצעה',
@@ -192,6 +210,7 @@ export const SEED = {
   openCall: OPEN_CALL,
   spaces: SPACES,
   support: SUPPORT,
+  campaign: CAMPAIGN,
   finalCta: FINAL_CTA,
   confirmation: CONFIRMATION,
   partners: PARTNERS,

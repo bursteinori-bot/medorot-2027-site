@@ -32,6 +32,11 @@ SEED.spaces.forEach((s) => {
   s.photos.forEach((p) => pair(p.alt, en?.photos[file(p.src)]))
 })
 SEED.partners.forEach((p) => pair(p.name, EN_SEED.partners[file(p.src)]))
+pair(SEED.campaign.rewardsTitle, EN_SEED.campaign.rewardsTitle)
+SEED.campaign.rewards.forEach((r) => {
+  pair(r.title, EN_SEED.campaign.rewards[r.id]?.title)
+  pair(r.desc, EN_SEED.campaign.rewards[r.id]?.desc)
+})
 for (const [h, e] of Object.entries(MEMORY)) TM.set(norm(h), e)
 
 /** The exact English for a Hebrew text, if one is known. */
@@ -106,6 +111,16 @@ export function localizeContent(c: StoredContent): SiteContent {
       }
     }),
     support: section(miss, 'support', c.support, o.support, B.support),
+    campaign: {
+      ...c.campaign,
+      rewardsTitle: text(miss, 'campaign.rewardsTitle', c.campaign.rewardsTitle, o.campaign?.rewardsTitle, B.campaign.rewardsTitle),
+      // support tiers are matched by id; a tier added in the CMS without English shows its Hebrew until English is written
+      rewards: c.campaign.rewards.map((r) => {
+        const f = B.campaign.rewards[r.id]
+        const own = o.campaign?.rewards?.[r.id]
+        return { ...r, title: text(miss, `campaign.rewards.${r.id}.title`, r.title, own?.title, f?.title), desc: text(miss, `campaign.rewards.${r.id}.desc`, r.desc, own?.desc, f?.desc) }
+      }),
+    },
     finalCta: section(miss, 'finalCta', c.finalCta, o.finalCta, B.finalCta),
     confirmation: section(miss, 'confirmation', c.confirmation, o.confirmation, B.confirmation),
     partners: c.partners.map((p) => ({ ...p, name: o.partners?.[file(p.src)]?.trim() || translate(p.name) || B.partners[file(p.src)] || (/[֐-׿]/.test(p.name) ? 'Festival partner' : p.name) })),
