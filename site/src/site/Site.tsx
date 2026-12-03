@@ -177,6 +177,8 @@ function Wipe() {
 
 const H2 = ({ children }: { children: ReactNode }) => <h2 className="text-3xl md:text-4xl font-bold mt-14 mb-5 flex items-center gap-3"><span aria-hidden className="inline-block w-8 h-[3px] bg-black" />{children}</h2>
 // "selected works will receive funding": after the open call's paragraphs, between the application intro and the form, and on the home page
+/** joins the last two words with a non-breaking space, so a paragraph never ends with one word alone on its line */
+const keepLastTwo = (t: string) => t.trim().replace(/\s+(\S+)$/, '\u00a0$1')
 function FundingBox({ className = '' }: { className?: string }) {
   const { openCall: o } = useContent()
   const { lang } = useLang()
@@ -185,8 +187,8 @@ function FundingBox({ className = '' }: { className?: string }) {
   // phone; the longer English title may wrap), and the text below wraps to the title's width (w-0 min-w-full keeps it from widening the box)
   return (
     <aside aria-label={o.fundingTitle} className={`w-fit max-w-full border-2 border-dashed border-black bg-white px-4 py-4 sm:px-5 sm:py-5 md:px-7 md:py-6 ${className}`}>
-      <p className={`${lang === 'he' ? 'whitespace-nowrap' : 'max-w-[24ch] text-balance'} text-[clamp(1rem,5.2vw,1.875rem)] font-black leading-tight`}>{o.fundingTitle}</p>
-      {o.fundingText?.trim() && <p className="w-0 min-w-full mt-2 text-base sm:text-lg md:text-xl leading-snug">{o.fundingText}</p>}
+      <p className={`${lang === 'he' ? 'whitespace-nowrap' : 'max-w-[24ch] text-balance'} text-[clamp(1rem,5.2vw,1.875rem)] font-black leading-tight`}>{keepLastTwo(o.fundingTitle)}</p>
+      {o.fundingText?.trim() && <p className="w-0 min-w-full mt-2 text-base sm:text-lg md:text-xl leading-snug">{keepLastTwo(o.fundingText)}</p>}
     </aside>
   )
 }
