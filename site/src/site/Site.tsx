@@ -180,12 +180,39 @@ const H2 = ({ children }: { children: ReactNode }) => <h2 className="text-3xl md
 function FundingBox({ className = '' }: { className?: string }) {
   const { openCall: o } = useContent()
   if (!o.fundingTitle?.trim()) return null
-  return (
-    <aside aria-label={o.fundingTitle} className={`border-2 border-black bg-black text-[color:var(--paper)] p-5 md:p-6 max-w-[44ch] ${className}`}>
-      <p className="text-2xl md:text-3xl font-black leading-tight text-[color:var(--accent)]">{o.fundingTitle}</p>
-      {o.fundingText?.trim() && <p className="mt-2 text-lg md:text-xl leading-snug">{o.fundingText}</p>}
-    </aside>
+  const title = o.fundingTitle
+  const text = o.fundingText?.trim() ? o.fundingText : ''
+  // PREVIEW ONLY: ?fv=1..7 picks a design option (removed once one is chosen)
+  const v = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('fv') ?? '1' : '1'
+  const T = ({ c = '' }: { c?: string }) => <p className={`text-2xl md:text-3xl font-black leading-tight ${c}`}>{title}</p>
+  const X = ({ c = '' }: { c?: string }) => (text ? <p className={`mt-2 text-lg md:text-xl leading-snug ${c}`}>{text}</p> : null)
+  const box = (cls: string, children: ReactNode, style?: CSSProperties) => (
+    <aside aria-label={title} className={`max-w-[44ch] ${cls} ${className}`} style={style}>{children}</aside>
   )
+  switch (v) {
+    case '1': // pink sticker, tilted like the stage cards
+      return box('border-2 border-black bg-[var(--accent-2)] p-5 md:p-6', <><T /><X /></>, { transform: 'rotate(-1.2deg)', boxShadow: '6px 6px 0 #0a0a0a' })
+    case '2': // highlighted title strip, like "no finished piece needed"
+      return box('', <><p className="inline bg-black text-[color:var(--accent)] text-2xl md:text-3xl font-black leading-[1.6] px-2 box-decoration-clone">{title}</p><X c="mt-3 text-xl md:text-2xl" /></>)
+    case '3': // thick side line, quiet
+      return box('border-s-[6px] border-black ps-5 py-1', <><T /><X /></>)
+    case '4': // paper card with a hard shadow
+      return box('border-2 border-black bg-white p-5 md:p-6', <><T /><X /></>, { boxShadow: '8px 8px 0 #0a0a0a' })
+    case '5': // stamp + text
+      return box('flex items-start gap-5', <>
+        <span aria-hidden className="shrink-0 grid place-items-center w-24 h-24 md:w-28 md:h-28 rounded-full border-2 border-black bg-[var(--accent-2)] text-xl md:text-2xl font-black" style={{ transform: 'rotate(-12deg)' }}>מימון!</span>
+        <div><T /><X /></div>
+      </>)
+    case '6': // editorial band between two lines
+      return box('border-y-[3px] border-black py-5 max-w-none', <><T c="md:text-4xl" /><X c="max-w-[44ch]" /></>)
+    case '7': // dashed ticket with a small label
+      return box('border-2 border-dashed border-black bg-white p-5 md:p-6', <>
+        <span className="inline-block mb-3 bg-black text-[color:var(--accent)] text-sm font-bold px-2 py-0.5">קול קורא · מימון</span>
+        <T /><X />
+      </>)
+    default:
+      return box('border-2 border-black bg-black text-[color:var(--paper)] p-5 md:p-6', <><T c="text-[color:var(--accent)]" /><X /></>)
+  }
 }
 const Cta = ({ onClick, children }: { onClick: () => void; children: ReactNode }) => (
   <motion.button type="button" whileHover={{ rotate: -2, scale: 1.03 }} whileTap={{ scale: 0.95 }} onClick={onClick} className="min-h-14 px-8 bg-black text-[color:var(--paper)] text-2xl font-bold">{children}</motion.button>
@@ -256,8 +283,8 @@ function Panel({ id, go }: { id: SectionId; go: (s: SectionId) => void }) {
         <div>
           <OpenCallHeadline id="panel-title" lead="text-4xl md:text-5xl font-light" punch="text-[clamp(3.6rem,9vw,8rem)] font-black leading-[0.95]" />
           <p className="mt-3 text-3xl"><FestivalYear /></p>
-          <FundingBox className="mt-8" />
           <div className="mt-8 space-y-5 text-xl md:text-2xl leading-relaxed max-w-[44ch]">{c.openCall.paragraphs.map((p) => <p key={p}>{p}</p>)}</div>
+          <FundingBox className="mt-10" />
           <H2>{s.disciplines}</H2>
           <ul className="grid grid-cols-2 lg:grid-cols-3 border-t-2 border-s-2 border-black">
             {c.openCall.disciplines.map((d, i) => (
@@ -318,8 +345,8 @@ function Panel({ id, go }: { id: SectionId; go: (s: SectionId) => void }) {
       return (
         <div>
           <PanelTitle className="text-[clamp(3.4rem,8vw,7rem)] font-black leading-none">{room('apply')}</PanelTitle>
-          <FundingBox className="mt-6" />
-          <p className="mt-6 mb-10 text-xl md:text-2xl max-w-[44ch]">{c.openCall.stagesNote} {s.applyIntro}</p>
+          <p className="mt-3 text-xl md:text-2xl max-w-[44ch]">{c.openCall.stagesNote} {s.applyIntro}</p>
+          <FundingBox className="mt-8 mb-10" />
           <Suspense fallback={<p className="text-xl" role="status">{s.loadingForm}</p>}>
             <ApplicationForm mode="live" privacyHref={withLang('/privacy')} />
           </Suspense>
