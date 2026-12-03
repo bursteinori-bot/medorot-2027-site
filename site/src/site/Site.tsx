@@ -176,6 +176,17 @@ function Wipe() {
 }
 
 const H2 = ({ children }: { children: ReactNode }) => <h2 className="text-3xl md:text-4xl font-bold mt-14 mb-5 flex items-center gap-3"><span aria-hidden className="inline-block w-8 h-[3px] bg-black" />{children}</h2>
+// "selected works will receive funding": shown where artists decide whether to apply (open call, form, home)
+function FundingBox({ className = '' }: { className?: string }) {
+  const { openCall: o } = useContent()
+  if (!o.fundingTitle?.trim()) return null
+  return (
+    <aside aria-label={o.fundingTitle} className={`border-2 border-black bg-black text-[color:var(--paper)] p-5 md:p-6 max-w-[44ch] ${className}`}>
+      <p className="text-2xl md:text-3xl font-black leading-tight text-[color:var(--accent)]">{o.fundingTitle}</p>
+      {o.fundingText?.trim() && <p className="mt-2 text-lg md:text-xl leading-snug">{o.fundingText}</p>}
+    </aside>
+  )
+}
 const Cta = ({ onClick, children }: { onClick: () => void; children: ReactNode }) => (
   <motion.button type="button" whileHover={{ rotate: -2, scale: 1.03 }} whileTap={{ scale: 0.95 }} onClick={onClick} className="min-h-14 px-8 bg-black text-[color:var(--paper)] text-2xl font-bold">{children}</motion.button>
 )
@@ -207,6 +218,7 @@ function Panel({ id, go }: { id: SectionId; go: (s: SectionId) => void }) {
             <p>{c.home.fields}</p>
             <p className="font-bold">{c.home.closing}</p>
           </div>
+          <FundingBox className="mt-10" />
           <div className="mt-10 flex flex-wrap gap-3">
             <Cta onClick={() => go('apply')}>{c.home.ctaPrimary} {fwd}</Cta>
             <button type="button" onClick={() => go('about')} className="min-h-14 px-6 border-2 border-black text-2xl hover:bg-black/5">{c.home.ctaSecondary}</button>
@@ -244,6 +256,7 @@ function Panel({ id, go }: { id: SectionId; go: (s: SectionId) => void }) {
         <div>
           <OpenCallHeadline id="panel-title" lead="text-4xl md:text-5xl font-light" punch="text-[clamp(3.6rem,9vw,8rem)] font-black leading-[0.95]" />
           <p className="mt-3 text-3xl"><FestivalYear /></p>
+          <FundingBox className="mt-8" />
           <div className="mt-8 space-y-5 text-xl md:text-2xl leading-relaxed max-w-[44ch]">{c.openCall.paragraphs.map((p) => <p key={p}>{p}</p>)}</div>
           <H2>{s.disciplines}</H2>
           <ul className="grid grid-cols-2 lg:grid-cols-3 border-t-2 border-s-2 border-black">
@@ -305,7 +318,8 @@ function Panel({ id, go }: { id: SectionId; go: (s: SectionId) => void }) {
       return (
         <div>
           <PanelTitle className="text-[clamp(3.4rem,8vw,7rem)] font-black leading-none">{room('apply')}</PanelTitle>
-          <p className="mt-3 mb-10 text-xl md:text-2xl max-w-[44ch]">{c.openCall.stagesNote} {s.applyIntro}</p>
+          <FundingBox className="mt-6" />
+          <p className="mt-6 mb-10 text-xl md:text-2xl max-w-[44ch]">{c.openCall.stagesNote} {s.applyIntro}</p>
           <Suspense fallback={<p className="text-xl" role="status">{s.loadingForm}</p>}>
             <ApplicationForm mode="live" privacyHref={withLang('/privacy')} />
           </Suspense>

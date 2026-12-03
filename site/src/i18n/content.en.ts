@@ -17,6 +17,8 @@ export type EnContent = {
   home: { invite: string; about: string; fields: string; closing: string; ctaPrimary: string; ctaSecondary: string }
   about: { title: string; paragraphs: string[]; words: string[]; nameNote: string }
   openCall: {
+    fundingTitle: string
+    fundingText: string
     paragraphs: string[]
     spaces: string
     who: string
@@ -81,6 +83,8 @@ export const EN_SEED: EnContent = {
     nameNote: 'Medorot: medurot, “bonfires”, and dorot, “generations”. The artist’s inner fire, and the meeting of generations of artists, makers and community members.',
   },
   openCall: {
+    fundingTitle: 'Selected works will receive festival funding',
+    fundingText: 'From the proposals submitted, selected works will receive funding to support their development and presentation at Medorot.',
     paragraphs: [
       'Artists, makers, students and collectives: Medorot invites you to submit proposals for projects and works for the festival!',
       'We are looking for proposals across the arts: dance, performance, theatre, visual art, music, sound, video, installation, art in public space and more. We welcome work in every format: existing pieces, projects in development and new ideas alike.',

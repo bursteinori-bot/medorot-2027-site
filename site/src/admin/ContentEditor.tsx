@@ -65,6 +65,8 @@ const buildSections = (t: CT): Section[] => {
     {
       id: 'open-call',
       fields: [
+        { path: ['openCall', 'fundingTitle'], label: f.fundingTitle, hint: f.fundingHint, en: true },
+        { path: ['openCall', 'fundingText'], label: f.fundingText, kind: 'textarea', en: true },
         { path: ['openCall', 'paragraphs'], label: f.paragraphs, kind: 'list', en: true },
         { path: ['openCall', 'spaces'], label: f.spaces, kind: 'textarea', en: true },
         { path: ['openCall', 'who'], label: f.who, kind: 'textarea', en: true },
