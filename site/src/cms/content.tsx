@@ -41,7 +41,12 @@ function migrateLegacy(c: StoredContent): StoredContent {
   const lines = c.confirmation.lines.map((l, i) => (/לוח הזמנים שיפורסם/.test(l) ? (SEED.confirmation.lines[i] ?? l) : l))
   const settings = { ...c.settings, donationUrl: withComment(c.settings.donationUrl) }
   const nav = c.nav.map((n) => (n.id === 'support' && /שותפות ותמיכה|תרומ/.test(n.label) ? (SEED.nav.find((s) => s.id === 'support') ?? n) : n))
-  return { ...c, nav, support, confirmation: { ...c.confirmation, lines }, settings }
+  // a logo uploaded without a name keeps its file name ("JCU-Logo-grayscale-cropped"): screen readers get just "JCU"
+  const partners = c.partners.map((p) => {
+    const m = /^([A-Za-z0-9]+)[-_ ]logo(?:[-_ ].*)?$/i.exec(p.name.trim())
+    return m ? { ...p, name: m[1] } : p
+  })
+  return { ...c, nav, support, partners, confirmation: { ...c.confirmation, lines }, settings }
 }
 function withComment(url: string | null): string | null {
   if (!url || !/icredit\.rivhit\.co\.il\/payment\/DonationPage\.aspx/i.test(url) || /[?&]Comments=/i.test(url)) return url

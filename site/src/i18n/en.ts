@@ -74,7 +74,7 @@ export const en: Dict = {
   },
 
   support: {
-    amountLegend: 'Suggested donation',
+    amountLegend: 'Suggested amount',
     amount: (n: number | string) => `₪${n}`,
     campaignAria: 'Festival fundraising progress',
     raised: 'raised so far',
@@ -103,13 +103,13 @@ export const en: Dict = {
     failedText: 'The payment wasn’t completed. You can try again.',
     other: 'Other amount',
     otherAria: 'Other amount (in shekels)',
-    nextPage: 'You can enter your donation amount and payment details on the next page.',
+    nextPage: 'You can enter the amount and your payment details on the next page.',
     chosen: (n: string) => `You selected ₪${n}. Please enter this amount on the next page.`,
     opensNewWindow: '(opens in a new window)',
-    trust: 'Donations are processed through the Kol HaNeshama Congregation’s secure iCredit system. Receipts are issued by the Congregation.',
-    frameTitle: 'Festival donation form, hosted on the Kol HaNeshama Congregation’s secure payment system.',
+    trust: 'Payments are processed through the Kol HaNeshama Congregation’s secure iCredit system. Receipts are issued by the Congregation.',
+    frameTitle: 'Festival support form, hosted on the Kol HaNeshama Congregation’s secure payment system.',
     openSeparately: 'Form not loading? Open it in a new window.',
-    frameLangNote: 'The external payment form is in Hebrew. Enter your surname, first name, email address and phone number, followed by the donation amount and card details.',
+    frameLangNote: 'The external payment form is in Hebrew. Enter your surname, first name, email address and phone number, followed by the amount and card details.',
     instagram: (handle: string) => `Contact us on Instagram: @${handle}`,
   },
 
