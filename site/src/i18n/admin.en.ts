@@ -408,7 +408,7 @@ export const adminEn: AdminDict = {
       who: 'Who can apply',
       fundingTitle: 'Funding box: title',
       fundingText: 'Funding box: text',
-      fundingHint: 'Shown at the top of the open call, above the application form and on the home page.',
+      fundingHint: 'Shown on the open call (after the paragraphs), on the application page (above the form) and on the home page. An empty title hides the box.',
       disciplines: 'Disciplines (display)',
       disciplinesHint: 'The list shown on the page. The options in the form are fixed and are stored as they are.',
       stages: 'Project stages',
