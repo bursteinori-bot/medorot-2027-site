@@ -1,6 +1,7 @@
 // Medorot 2027 — open-call reel. A child's marker drawings on a board, drawn live. Frame-exact: render(t) draws time t.
 const W = 1080, H = 1920, FPS = 30, DUR = 26.4;
 const C = { cream: '#FEFAEE', yel: '#F7E600', mag: '#E13D96', ink: '#111111', white: '#FFFFFF' };
+const PK = '#DE3F95', PKD = '#B02676', BG = C.cream, WF = 1.4;   // one pink whiteboard marker, a heavy line
 const cv = document.getElementById('c'), MAIN = cv.getContext('2d'); let X = MAIN;
 const DUMMY = (() => { const c = document.createElement('canvas'); c.width = c.height = 4; return c.getContext('2d') })();
 const FR = '"Frank Ruhl Libre"';
@@ -60,20 +61,20 @@ function mk(pts, o = {}) {
   const f = slot(o); if (f <= 0 || pts.length < 2) return;
   const a = pts[0], b = pts[pts.length - 1], rs = mulberry(hsh(a[0], a[1], b[0], b[1], pts.length));
   let p = o.raw ? pts : subdiv(pts, 12);
-  const A = o.wob ?? 3, a1 = rs() * 6.28, a2 = rs() * 6.28, f1 = .012 + rs() * .015, f2 = .012 + rs() * .015;
+  const A = o.wob ?? 5, a1 = rs() * 6.28, a2 = rs() * 6.28, f1 = .012 + rs() * .015, f2 = .012 + rs() * .015;
   if (A) p = p.map(([x, y]) => [x + A * Math.sin(y * f1 + a1), y + A * Math.sin(x * f2 + a2)]);
   p = cut(p, f); if (p.length < 2) return;
-  const w = o.w || 13, col = o.col || C.mag;
+  const w = (o.w || 13) * (o.keep ? 1 : WF), col = o.keep ? (o.col || PK) : PK;
   X.save(); X.lineCap = 'round'; X.lineJoin = 'round';
   const ga = X.globalAlpha * (o.a ?? 1);
-  trace(p); X.lineWidth = w; X.strokeStyle = col; X.globalAlpha = ga; X.stroke();
-  if (w > 7 && !o.flat) { X.globalAlpha = ga * (col === C.ink ? .16 : .2); X.strokeStyle = C.white; X.lineWidth = w * .3; X.translate(-w * .1, -w * .1); trace(p); X.stroke() }
+  trace(p); X.lineWidth = w; X.strokeStyle = o.keep ? col : PKD; X.globalAlpha = ga; X.stroke();
+  if (!o.keep && w > 6) { X.lineWidth = w * .72; X.strokeStyle = PK; X.stroke(); X.globalAlpha = ga * .28; X.strokeStyle = C.white; X.lineWidth = w * .22; X.translate(-w * .08, -w * .08); trace(p); X.stroke() }
   X.restore();
 }
 // a closed loop the way a child draws it: it never quite meets itself, the end rides over the start
 function kidO(cx, cy, rx, ry, o = {}) {
   const r = mulberry(hsh(cx, cy, rx, ry, 3)), a0 = o.a0 ?? (r() * 6.28), over = .3 + r() * .4, ph = r() * 6, n = 40, p = [];
-  for (let i = 0; i <= n; i++) { const a = a0 + (Math.PI * 2 + over) * i / n, k = (1 - .07 * i / n) * (1 + .04 * Math.sin(a * 2 + ph)); p.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]) }
+  for (let i = 0; i <= n; i++) { const a = a0 + (Math.PI * 2 + over) * i / n, k = (1 - .08 * i / n) * (1 + .08 * Math.sin(a * 2 + ph) + .04 * Math.sin(a * 3 + ph * 2)); p.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]) }
   mk(p, o);
 }
 // a polygon drawn side by side: each side its own stroke, poking out past the corners
@@ -90,6 +91,7 @@ const box = (x, y, w, h, o) => edges(rect(x, y, w, h), o);
 function loop(pts, o = {}) { const p = pts.concat([pts[0], [lerp(pts[0][0], pts[1][0], .35), lerp(pts[0][1], pts[1][1], .35)]]); mk(p, o) }
 // a child's colouring-in: one back-and-forth scribble, a little past the line here and there
 function scrib(poly, o = {}) {
+  if (!o.keep) return;
   const ang = o.ang ?? -.5, gap = o.gap ?? 15, c = Math.cos(-ang), s = Math.sin(-ang);
   const rp = poly.map(([x, y]) => [x * c - y * s, x * s + y * c]); let y0 = 1e9, y1 = -1e9; for (const q of rp) { y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]) }
   const r = mulberry(hsh(poly[0][0], poly[0][1], poly.length, 7)), path = []; let side = 0;
@@ -101,7 +103,7 @@ function scrib(poly, o = {}) {
   if (path.length < 2) return;
   mk(path.map(([x, y]) => [x * c + y * s, -x * s + y * c]), { w: o.w || 9, col: o.col || C.mag, raw: true, wob: 1.5, prog: o.prog, a: o.a, flat: true });
 }
-function dot(x, y, rr, col = C.ink, o = {}) { const f = slot(o); if (f <= .5) return; X.save(); X.fillStyle = col; X.beginPath(); X.ellipse(x, y, rr, rr * .9, .3, 0, 7); X.fill(); X.restore() }
+function dot(x, y, rr, col = C.ink, o = {}) { const f = slot(o); if (f <= .5) return; X.save(); X.fillStyle = PK; rr *= 1.25; X.beginPath(); X.ellipse(x, y, rr, rr * .9, .3, 0, 7); X.fill(); X.restore() }
 function rake(x, y, ang, len, o = {}) { for (let i = 0; i < 3; i++) { const a = ang + (i - 1) * .55; mk([[x, y], [x + Math.cos(a) * len, y + Math.sin(a) * len]], { w: o.w || 9, col: o.col, wob: 0 }) } }
 function ktxt(s, x, y, size, col = C.ink, rot = 0, o = {}) {
   X.save(); X.translate(x, y); X.rotate(rot);
@@ -183,7 +185,7 @@ function baby(x, y, s, o = {}) {
     eyes([-44, 44], -56, 12, I, 0);
     kidO(-76, 2, 17, 12, { col: M, w: 8 }); kidO(76, 2, 17, 12, { col: M, w: 8 });
     if (o.confused) { mk([[-68, -94], [-22, -104]], { col: I, w: 9, wob: 0 }); mk([[22, -86], [66, -80]], { col: I, w: 9, wob: 0 }) }
-    if (mo > .08) { X.save(); X.fillStyle = I; X.beginPath(); X.ellipse(0, 22, 18 + mo * 10, 6 + mo * 28, 0, 0, 7); X.fill(); X.restore(); dot(0, 30 + mo * 14, 8 + mo * 5, M, { prog: 1 }) }
+    if (mo > .08) kidO(0, 22, 16 + mo * 10, 6 + mo * 26, { w: 9, prog: 1, a0: -1.6 })
     else if (o.confused) mk([[-26, 18], [-13, 9], [0, 18], [13, 9], [26, 18]], { col: I, w: 8, wob: 0 });
     else mk(ell(0, 6, 30, 22, 12, 0, .4, Math.PI - .4), { col: I, w: 9 });
     mk([[0, 70], [0, 82]], { col: I, w: 10 });
@@ -201,8 +203,8 @@ function sister(x, y, s, o = {}) {
     { const b = Math.sin(T * 3.6 + 1) * .018; X.translate(0, 400); X.scale(1 - b, 1 + b); X.translate(0, -400) }
     const mo = o.mouth ?? mouthSis(), M = C.mag, I = C.ink, pa = o.point ?? 1, reach = o.reach ?? 300;
     // hair: a cap over the head and long strands down both sides
-    mk(ell(0, -44, 104, 118, 20, 0, Math.PI * 1.02, Math.PI * 1.98), { col: I, w: 13 });
-    for (let i = 0; i < 4; i++) { mk([[-82 - i * 6, -96 + i * 6], [-108 - i * 7, 0], [-112 - i * 9, 130 + i * 18]], { col: I, w: 10 }); mk([[82 + i * 6, -96 + i * 6], [108 + i * 7, 0], [112 + i * 9, 130 + i * 18]], { col: I, w: 10 }) }
+    mk([[-128, 150], [-122, 20], ...ell(0, -46, 116, 128, 12, 0, Math.PI, Math.PI * 1.55)], { w: 13 });
+    mk([...ell(0, -46, 116, 128, 12, 0, Math.PI * 1.45, Math.PI * 2), [122, 20], [134, 160]], { w: 13 });
     kidO(0, -40, 84, 98, { col: M, w: 14 });                                     // face
     eyes([-32, 32], -58, 11, I, .7);
     if (mo > .08) { const h = 10 + mo * 28; loop([[-30, -8], [30, -8], ...ell(0, -8, 30, h, 10, 0, .3, Math.PI - .3)], { col: I, w: 9, prog: 1, wob: 0 }); dot(0, -8 + h * .6, 8, M, { prog: 1 }) }
@@ -220,10 +222,10 @@ function sister(x, y, s, o = {}) {
 function marina(x, y, s) {
   withT(x, y, s, 0, () => {
     const M = C.mag, I = C.ink;
-    scrib([...ell(0, -78, 96, 108, 20, 0, Math.PI, Math.PI * 2), [100, 40], [-100, 40]], { col: I, w: 11, gap: 16, ang: 1.2 });   // long dark hair
-    X.save(); X.fillStyle = C.yel; X.beginPath(); X.ellipse(0, -60, 62, 74, 0, 0, 7); X.fill(); X.restore();
+    mk([[-104, 60], [-100, -40], ...ell(0, -70, 96, 110, 12, 0, Math.PI, Math.PI * 1.55)], { w: 12 });   // long hair, one line each side
+    mk([...ell(0, -70, 96, 110, 12, 0, Math.PI * 1.45, Math.PI * 2), [100, -40], [108, 70]], { w: 12 });
     kidO(0, -60, 64, 76, { col: I, w: 12 });                                     // face
-    mk([[0, -186], [0, -136]], { col: C.yel, w: 8, flat: true });                // the centre parting
+    mk([[0, -180], [-4, -136]], { w: 8 });                                       // the centre parting
     eyes([-24, 24], -72, 9, I, .3);
     mk(ell(0, -34, 18, 10, 10, 0, .4, Math.PI - .4), { col: I, w: 8 }); mk([[0, -58], [-5, -42], [5, -40]], { col: I, w: 7 });
     for (let i = 0; i < 5; i++) kidO(84 + (i % 2 ? 5 : -3), 50 + i * 28, 13, 15, { col: I, w: 7 });   // a braid like a chain
@@ -270,7 +272,7 @@ function calendar(x, y, s) {
 }
 function rainDrops(t0) { if (LT < t0) return; for (let i = 0; i < 20; i++) { const r = mulberry(i * 77 + 3); const xx = r() * W, sp = 700 + r() * 300, yy = ((r() * 2000 + (LT - t0) * sp) % 1500) + 180; mk([[xx, yy], [xx - 8, yy + 36]], { col: C.ink, w: 8, prog: 1, wob: 0 }) } }
 function cloudPts() { const bumps = [[-150, 20, 70], [-80, -40, 80], [20, -60, 90], [120, -30, 80], [170, 30, 60], [60, 60, 80], [-60, 60, 80]], out = []; for (let i = 0; i < 64; i++) { const a = i / 64 * Math.PI * 2; let best = 0; for (const [bx, by, br] of bumps) { const dx = Math.cos(a), dy = Math.sin(a); const b = bx * dx + by * dy, c = bx * bx + by * by - br * br, d = b * b - c; if (d > 0) best = Math.max(best, b + Math.sqrt(d)) } out.push([Math.cos(a) * best, Math.sin(a) * best * .8]) } return out }
-function cloud(x, y, s, o = {}) { withT(x, y, s, 0, () => { if (o.clear) { X.save(); X.fillStyle = C.yel; X.beginPath(); cloudPts().forEach((q, i) => i ? X.lineTo(q[0], q[1]) : X.moveTo(q[0], q[1])); X.fill(); X.restore() } loop(cloudPts(), { col: C.ink, w: o.w || 12 / s }) }) }
+function cloud(x, y, s, o = {}) { withT(x, y, s, 0, () => { if (o.clear) { X.save(); X.fillStyle = BG; X.beginPath(); cloudPts().forEach((q, i) => i ? X.lineTo(q[0], q[1]) : X.moveTo(q[0], q[1])); X.fill(); X.restore() } loop(cloudPts(), { col: C.ink, w: o.w || 12 / s }) }) }
 function tomb(x, y, s, candles = true) {
   withT(x, y, s, 0, () => {
     const I = C.ink, M = C.mag;
@@ -336,15 +338,15 @@ let BOARD;
 function makeBoard() {
   BOARD = document.createElement('canvas'); BOARD.width = W; BOARD.height = H; const keep = X; X = BOARD.getContext('2d');
   const r = mulberry(11);
-  X.globalAlpha = .07; for (let i = 0; i < 9; i++) { const x0 = r() * W, y0 = 200 + r() * 1500, L = 120 + r() * 260, a = (r() - .5) * 1.2; mk([[x0, y0], [x0 + Math.cos(a) * L, y0 + Math.sin(a) * L]], { col: C.ink, w: 26 + r() * 30, prog: 1, flat: true, a: .5 }) }
+  X.globalAlpha = .07; for (let i = 0; i < 9; i++) { const x0 = r() * W, y0 = 200 + r() * 1500, L = 120 + r() * 260, a = (r() - .5) * 1.2; mk([[x0, y0], [x0 + Math.cos(a) * L, y0 + Math.sin(a) * L]], { col: r() < .5 ? '#8a6a4a' : '#777', w: 26 + r() * 30, prog: 1, keep: true, a: .6 }) }
   X.globalAlpha = .13;
   withT(130, 1520, .8, .2, () => { kidO(0, 0, 40, 46, { col: C.mag, w: 10, prog: 1 }); loop([[0, 46], [70, 190], [-70, 190]], { col: C.mag, w: 10, prog: 1 }); mk([[-30, 190], [-34, 260]], { col: C.mag, w: 10, prog: 1 }); mk([[30, 190], [34, 260]], { col: C.mag, w: 10, prog: 1 }) });
   withT(960, 300, .9, -.2, () => heart(0, 0, 50));
   withT(930, 1640, .8, .1, () => star(0, 0, 60, C.mag));
-  X.globalAlpha = .22; mk(ell(380, 2250, 1250, 1500, 60, -.15, Math.PI * 1.08, Math.PI * 1.62), { col: C.mag, w: 6, prog: 1, flat: true });
+  X.globalAlpha = .35; mk(ell(380, 2250, 1250, 1500, 60, -.15, Math.PI * 1.08, Math.PI * 1.62), { col: '#E98CBE', w: 7, prog: 1, keep: true });
   X = keep;
 }
-function paper(bg = C.yel, ghosts = true) { X.fillStyle = bg; X.fillRect(0, 0, W, H); if (ghosts && BOARD) X.drawImage(BOARD, 0, 0) }
+function paper(bg = BG, ghosts = true) { X.fillStyle = bg; X.fillRect(0, 0, W, H); if (ghosts && BOARD) X.drawImage(BOARD, 0, 0) }
 
 // ---------- babble letters flying out of the baby's mouth ----------
 const BAB = ['ב', 'ג', 'ד', 'או', 'ו', 'ה', 'א', 'מ', 'בו', '!'];
@@ -372,7 +374,7 @@ function sSister() {
 function sMarina() {
   at(0, .5); chair(270, 900, 1.05); table(560, 990, 1.0);
   at(.1, .7); marina(800, 790, 1.0);
-  if (at(.5, .5)) label('מרינה', 700, 330, 790, 600, 130);
+  if (at(.5, .5)) label('מרינה', 470, 430, 740, 620, 130);
 }
 function sKislev() {
   at(0, .45); calendar(540, 700, 1.0);
@@ -455,15 +457,15 @@ function sFire() {
 }
 function sEnd() {
   X.save(); const k = clamp((T - 22.45) / .5);
-  if (k < 1 && T >= 22.45) { X.beginPath(); X.rect(0, 0, W, H); X.clip(); X.strokeStyle = C.cream; X.lineWidth = 210; X.lineCap = 'round'; X.beginPath(); const rows = 11, n = Math.floor(k * rows * 2); for (let i = 0; i <= n; i++) { const row = Math.floor(i / 2), y = -60 + row * 205, x = (i % 2 === row % 2) ? -80 : W + 80; i ? X.lineTo(x, y) : X.moveTo(x, y) } X.stroke(); X.restore(); return }
+  if (k < 1 && T >= 22.45) { X.beginPath(); X.rect(0, 0, W, H); X.clip(); X.strokeStyle = C.yel; X.lineWidth = 210; X.lineCap = 'round'; X.beginPath(); const rows = 11, n = Math.floor(k * rows * 2); for (let i = 0; i <= n; i++) { const row = Math.floor(i / 2), y = -60 + row * 205, x = (i % 2 === row % 2) ? -80 : W + 80; i ? X.lineTo(x, y) : X.moveTo(x, y) } X.stroke(); X.restore(); return }
   X.restore(); if (T < 22.95) return;
-  paper(C.cream, false);
+  paper(C.yel, false);
   const lt = T - 22.95; LT = lt;
   if (IMG.logo) { const lw = 760, lh = lw * 73.82 / 367.33, kk = pop(0, .45); X.save(); X.translate(540, 330); X.scale(kk, kk); X.drawImage(IMG.logo, -lw / 2, -lh / 2, lw, lh); X.restore() }
   withT(540, 700, pop(.15), -.02, () => ktxt('הַקּוֹל הַקּוֹרֵא', 0, 0, 150, C.ink));
   withT(540, 930, pop(.35), .02, () => ktxt('פָּתוּחַ!', 0, 0, 250, C.ink));
   if (lt > .55) mk(ell(530, 940, 380, 150, 40, -.05, -.3, Math.PI * 2 + .2), { col: C.mag, w: 14, prog: clamp((lt - .55) / .6) });
-  withT(540, 1180, pop(.9), -.025, () => { X.fillStyle = C.yel; X.fillRect(-300, -70, 600, 140); box(-300, -70, 600, 140, { col: C.ink, w: 9, prog: 1 }); ktxt('פַּנּוּ דֶּרֶךְ...', 0, 4, 92, C.ink) });
+  withT(540, 1180, pop(.9), -.025, () => { X.fillStyle = C.cream; X.fillRect(-300, -70, 600, 140); box(-300, -70, 600, 140, { col: C.ink, w: 9, prog: 1 }); ktxt('פַּנּוּ דֶּרֶךְ...', 0, 4, 92, C.ink) });
   withT(540, 1345, pop(1.2), 0, () => ktxt('הגשות ופרטים בלינק בביו', 0, 0, 60, C.ink, 0, { weight: 700 }));
   withT(540, 1425, pop(1.35), 0, () => ktxt('@medorott', 0, 0, 56, C.ink, 0, { weight: 700 }));
 }
@@ -500,7 +502,7 @@ function captions() {
     const y = li * lh, pad = 34;
     // tape behind the line
     const r = mulberry(hsh(li, c.t0));
-    X.save(); X.fillStyle = c.baby ? C.white : C.cream; X.globalAlpha = .96; X.beginPath();
+    X.save(); X.fillStyle = C.yel; X.globalAlpha = 1; X.beginPath();
     const x0 = -tw / 2 - pad, x1 = tw / 2 + pad, y0 = y - lh * .55, y1 = y + lh * .45;
     X.moveTo(x0, y0 + r() * 6); for (let x = x0; x <= x1; x += 40) X.lineTo(x, y0 + (r() - .5) * 6); X.lineTo(x1 + r() * 8, y0); X.lineTo(x1 - r() * 8, y1);
     for (let x = x1; x >= x0; x -= 40) X.lineTo(x, y1 + (r() - .5) * 6); X.closePath(); X.fill();
