@@ -364,10 +364,12 @@ const SCENES = [
   [8.85, 10.75, sMap], [10.75, 11.9, sYesNo], [11.9, 13.35, sBabyTalk], [13.35, 15.2, sMash], [15.2, 17.5, sWhat], [17.5, 19.9, sCut],
   [19.9, 22.95, sFire], [22.95, DUR + 1, sEnd],
 ];
-function sBaby() { at(0, .6); baby(540, 860, 1.55, { mouth: 0, wave: true }); at(.5, .5); star(180, 420, 70); }
+// the corner sun every child draws
+function kidSun(x, y, r) { kidO(x, y, r, r * .95, { w: 11 }); for (let i = 0; i < 12; i++) { const a = Math.PI * 2 * i / 12 + .2, l = i % 2 ? 1.55 : 1.95; mk([[x + Math.cos(a) * r * 1.25, y + Math.sin(a) * r * 1.25], [x + Math.cos(a) * r * l, y + Math.sin(a) * r * l]], { w: 11, wob: 0 }) } dot(x - r * .32, y - r * .12, 6); dot(x + r * .32, y - r * .1, 6); mk(ell(x, y + r * .12, r * .36, r * .28, 10, 0, .35, Math.PI - .35), { w: 8 }) }
+function sBaby() { at(0, .6); baby(560, 800, 1.45, { mouth: 0, wave: true }); at(.5, .5); kidSun(215, 470, 66); }
 function sSister() {
-  at(0, .5); baby(250, 1100, .78, { mouth: 0 });
-  at(.1, .6); sister(780, 860, 1.12, { reach: 330, point: 1.3 });
+  at(0, .5); baby(250, 1010, .78, { mouth: 0 });
+  at(.1, .6); sister(780, 790, 1.08, { reach: 330, point: 1.3 });
   if (at(.7, .3)) { withT(460, 470, pop(.7 * .6), 0, () => { cloud(0, 0, 1.0, { clear: true }); qmark(0, 8, 130, C.mag) }) }
 }
 function sMarina() {
@@ -376,12 +378,12 @@ function sMarina() {
   if (at(.5, .5)) label('מרינה', 800, 440, 800, 590, 88);
 }
 function sKislev() {
-  at(0, .45); calendar(540, 640, .88);
+  at(0, .45); calendar(540, 600, .88);
   const lit = Math.floor(clamp((LT - .2) / .9) * 9);
-  at(.2, .4); hanukkiah(540, 1170, .85, lit);
+  at(.2, .4); hanukkiah(540, 1070, .82, lit);
 }
-function sTomb() { at(0, .5); tomb(540, 900, 1.15); at(.6, .4); star(170, 430, 46); star(910, 400, 52); }
-const MAPP = { m: [540, 440], c: [245, 1000], t: [835, 1000] };
+function sTomb() { at(0, .5); tomb(540, 950, 1.15); at(.6, .4); star(170, 430, 46); star(910, 400, 52); }
+const MAPP = { m: [540, 400], c: [245, 940], t: [835, 940] };
 function mapIcons(lt0, lines = 1, droopAll = 0) {
   const { m, c, t } = MAPP, pairs = [[m, c], [m, t], [c, t]];
   pairs.forEach(([a, b], i) => {
@@ -397,16 +399,16 @@ function mapIcons(lt0, lines = 1, droopAll = 0) {
 }
 function sMap() {
   mapIcons(0);
-  if (LT > .55) qmark(540, 805, 220 * pop(.55), C.mag, true);
-  if (T > 9.4) { PROG = 1; baby(540, 1225, .55 * pop(9.4 - 8.85), { confused: true }); babble(610, 1230, .7, -.1, .5) }
+  if (LT > .55) qmark(540, 765, 220 * pop(.55), C.mag, true);
+  if (T > 9.4) { PROG = 1; baby(540, 1090, .48 * pop(9.4 - 8.85), { confused: true }); babble(600, 1095, .65, -.1, .5) }
 }
 function sYesNo() {
   const tk = 10.85 - 10.75, tl = 11.15 - 10.75;
-  if (LT > tk) withT(770, 850, pop(tk), Math.sin(T * 5) * .06, () => { PROG = 1; mk([[0, 100], [0, 460]], { col: C.ink, w: 14 }); box(-170, -120, 340, 240, { col: C.ink, w: 13 }); kword('כן', 40, 0, 100, { col: C.ink, prog: 1 }); mk([[-140, 0], [-110, 40], [-50, -50]], { col: C.mag, w: 16, prog: 1 }) });
-  if (LT > tl) withT(310, 880, pop(tl), Math.sin(T * 5 + 1) * .06, () => { PROG = 1; mk([[0, 100], [0, 430]], { col: C.ink, w: 14 }); scrib(rect(-164, -114, 328, 228), { col: C.mag, w: 12, gap: 22, prog: 1 }); box(-170, -120, 340, 240, { col: C.ink, w: 13 }); kword('לא', 40, 0, 100, { col: C.ink, prog: 1 }); mk([[-135, -40], [-65, 40]], { col: C.ink, w: 16, prog: 1 }); mk([[-65, -40], [-135, 40]], { col: C.ink, w: 16, prog: 1 }) });
+  if (LT > tk) withT(770, 850, pop(tk), Math.sin(T * 5) * .06, () => { PROG = 1; mk([[0, 100], [0, 380]], { col: C.ink, w: 14 }); box(-170, -120, 340, 240, { col: C.ink, w: 13 }); kword('כן', 40, 0, 100, { col: C.ink, prog: 1 }); mk([[-140, 0], [-110, 40], [-50, -50]], { col: C.mag, w: 16, prog: 1 }) });
+  if (LT > tl) withT(310, 880, pop(tl), Math.sin(T * 5 + 1) * .06, () => { PROG = 1; mk([[0, 100], [0, 360]], { col: C.ink, w: 14 }); scrib(rect(-164, -114, 328, 228), { col: C.mag, w: 12, gap: 22, prog: 1 }); box(-170, -120, 340, 240, { col: C.ink, w: 13 }); kword('לא', 40, 0, 100, { col: C.ink, prog: 1 }); mk([[-135, -40], [-65, 40]], { col: C.ink, w: 16, prog: 1 }); mk([[-65, -40], [-135, 40]], { col: C.ink, w: 16, prog: 1 }) });
   if (LT > .25) kword('או', 540, 640, 90, { col: C.ink, rot: .1, prog: clamp((LT - .25) / .25) });
 }
-function sBabyTalk() { at(0, .4); baby(540, 930, 1.25, { confused: true }); babble(540, 960, 1.0, 0, .8, 165, true) }
+function sBabyTalk() { at(0, .4); baby(540, 870, 1.15, { confused: true }); babble(540, 900, .95, 0, .8, 155, true) }
 function sMash() {
   withT(565, 700, pop(0, .3), 0, () => { PROG = 1; cloud(0, 0, 1.9, { w: 7 }) });
   withT(565, 760, .5, 0, () => {
@@ -415,17 +417,17 @@ function sMash() {
     if (LT > .3) withT(0, -350, pop(.3), 0, () => marina(0, 0, .5));
     if (LT > .55) withT(0, -491, pop(.55), Math.sin(T * 6) * .08, () => hanukkiah(0, 0, .35, 9));
   });
-  for (let i = 0; i < 3; i++) withT(250 + i * 60, 1110 - i * 60, pop(.1 + i * .08), 0, () => kidO(0, 0, 14 + i * 6, 12 + i * 5, { col: C.ink, w: 8, prog: 1 }));
-  PROG = 1; baby(170, 1250, .55, { confused: true }); babble(240, 1262, .6, -.7, .8);
+  for (let i = 0; i < 3; i++) withT(255 + i * 55, 1010 - i * 45, pop(.1 + i * .08), 0, () => kidO(0, 0, 14 + i * 6, 12 + i * 5, { col: C.ink, w: 8, prog: 1 }));
+  PROG = 1; baby(185, 1115, .48, { confused: true }); babble(245, 1122, .55, -.4, .6);
 }
-function sWhat() { qmark(500, 690, 600 * pop(0, .4), C.mag, true); if (LT > .6) { PROG = 1; baby(800, 1180, .58 * pop(.5), { confused: true }); babble(860, 1190, .65, -.6, .6) } }
+function sWhat() { qmark(490, 680, 600 * pop(0, .4), C.mag, true); if (LT > .6) { PROG = 1; baby(810, 1085, .55 * pop(.5), { confused: true }); babble(870, 1092, .6, -.6, .6) } }
 const CUTS = [17.72, 17.98, 18.24];
 function sCut() {
   const { m, c, t } = MAPP, pairs = [[m, c], [m, t], [c, t]];
   const dro = CUTS.map(ct => T > ct ? (T - ct) / .45 : 0);
   mapIcons(-1, 1, dro);
   const qd = dro[2];
-  if (qd <= 0) qmark(540, 805, 220, C.mag, true); else if (qd < 2.5) withT(540, 805 + 900 * Math.pow(qd / 2.5, 2), 1, qd, () => qmark(0, 0, 220, C.mag, true));
+  if (qd <= 0) qmark(540, 765, 220, C.mag, true); else if (qd < 2.5) withT(540, 765 + 900 * Math.pow(qd / 2.5, 2), 1, qd, () => qmark(0, 0, 220, C.mag, true));
   const G = [(m[0] + c[0] + t[0]) / 3, (m[1] + c[1] + t[1]) / 3];
   const P = pairs.map(([a, b]) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; let dx = G[0] - mx, dy = G[1] - my; const L = Math.hypot(dx, dy); dx /= L; dy /= L; return { x: mx - dx * 115, y: my - dy * 115, rot: Math.atan2(dy, dx) + Math.PI } });
   const K = [[17.5, { x: 1300, y: 560, rot: P[0].rot }], [CUTS[0] - .05, P[0]], [CUTS[0] + .05, P[0]], [CUTS[1] - .06, P[1]], [CUTS[1] + .05, P[1]], [CUTS[2] - .06, P[2]], [CUTS[2] + .08, P[2]], [CUTS[2] + .5, { x: -320, y: 1300, rot: P[2].rot }]];
@@ -436,7 +438,7 @@ function sCut() {
     const open = clamp(Math.min(...CUTS.map(ct => Math.abs(T - ct))) / .1);
     scissors(lerp(A.x, B.x, k), lerp(A.y, B.y, k), .78, open, A.rot + dr * k);
   }
-  if (T > 18.5) for (let i = 0; i < 3; i++) if (T > 18.5 + i * .15) dot(480 + i * 60, 1220, 14, C.ink, { prog: 1 });
+  if (T > 18.5) for (let i = 0; i < 3; i++) if (T > 18.5 + i * .15) dot(480 + i * 60, 1150, 14, C.ink, { prog: 1 });
 }
 function sFire() {
   const w = [20.32, 20.72, 21.22, 21.84].map(t => t - 19.9);
