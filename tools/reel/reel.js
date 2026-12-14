@@ -144,6 +144,7 @@ function baby(x, y, s, o = {}) {
   withT(x, y, s, o.rot || 0, () => {
     { const b = Math.sin(T * 4.2 + x * .01) * .025; X.translate(0, 300); X.scale(1 - b, 1 + b); X.translate(0, -300) }
     const mo = o.mouth ?? mouthBaby(), wv = Math.sin(T * 7) * 14 * (o.wave ? 1 : 0);
+    if (o.confused) { X.translate(0, 300); X.rotate(Math.sin(T * 2.6) * .09); X.translate(0, -300) }
     shape(ell(0, 165, 100, 108), C.hi, { w: 9 });                        // onesie
     ln([[-40, 262], [-52, 318], [-18, 322]], { w: 9 }); ln([[40, 262], [52, 318], [18, 322]], { w: 9 });
     ln([[-88, 120], [-150, 70 + wv], [-168, 44 + wv]], { w: 9 }); ln([[88, 120], [150, 70 - wv], [168, 44 - wv]], { w: 9 });
@@ -155,7 +156,12 @@ function baby(x, y, s, o = {}) {
     const sp = []; for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2.4, rr = 4 + i * 1.3; sp.push([Math.cos(a) * rr, -150 + Math.sin(a) * rr - i * .6]) }
     ln(sp, { w: 7 });                                                      // the one curl
     eye(-42, -52, 12, 0); eye(42, -52, 12, 0);
+    if (o.confused) {
+      ln([[-66, -84], [-22, -96]], { w: 7, prog: 1 }); ln([[22, -80], [64, -74]], { w: 7, prog: 1 });
+      for (let i = 0; i < 2; i++) { const a = T * 1.8 + i * Math.PI, rx = 175, ry = 60; X.save(); X.globalAlpha = .95; ktxt('?', Math.cos(a) * rx, -170 + Math.sin(a) * ry, 74, i ? C.mag : C.ink, Math.sin(a) * .3, { font: FR, weight: 900, instant: true }); X.restore() }
+    }
     if (mo > .08) { solid(ell(0, 22, 20 + mo * 10, 6 + mo * 30, 16), C.ink, { instant: true }); fillS(ell(0, 30 + mo * 14, 12 + mo * 5, 4 + mo * 8, 12), C.mag, { instant: true, w: 6, gap: 5, base: .9 }) }
+    else if (o.confused) ln([[-26, 16], [-13, 8], [0, 16], [13, 8], [26, 16]], { w: 6 });
     else ln(ell(0, 8, 28, 20, 12, 0, .4, Math.PI - .4), { w: 7 });
   });
 }
@@ -176,26 +182,26 @@ function sister(x, y, s, o = {}) {
     ln(loops, { w: 7 });
     // white sunglasses pushed up on the curls (like in the video)
     withT(0, -150, 1, -.08, () => { shape(ell(-48, 0, 44, 22, 18), C.white, { w: 7, solid: true }); shape(ell(48, 0, 44, 22, 18), C.white, { w: 7, solid: true }); ln([[-8, -4], [8, -4]], { w: 7 }) });
-    ln([[-62, -78], [-22, -88]], { w: 7 }); ln([[22, -88], [62, -78]], { w: 7 });   // raised brows
+    ln(ell(-40, -74, 24, 10, 10, 0, Math.PI + .3, Math.PI * 2 - .3), { w: 7 }); ln(ell(40, -74, 24, 10, 10, 0, Math.PI + .3, Math.PI * 2 - .3), { w: 7 });   // relaxed brows
     eye(-40, -50, 11, .7); eye(40, -50, 11, .7); fillS(ell(-58, -6, 17, 10, 14), C.mag, { a: .45 }); fillS(ell(58, -6, 17, 10, 14), C.mag, { a: .45 });
     ln([[4, -38], [-10, 2], [8, 6]], { w: 6 });
-    if (mo > .08) { solid(ell(0, 36, 22 + mo * 8, 5 + mo * 22, 16), C.ink, { instant: true }) } else ln(ell(0, 26, 26, 14, 12, 0, .3, Math.PI - .3), { w: 7 });
-    if (mo > .15) { const r = R(); for (let i = 0; i < 3; i++) { const a = -2.6 + i * .35; ln(ell(0, 30, 150 + i * 4, 120, 10, 0, a - .12, a + .12), { w: 6, col: C.ink, prog: 1, amp: 1 }) } }
+    if (mo > .08) { const h = 8 + mo * 22, mp = [[-26, 26], [26, 26], ...ell(0, 26, 26, h, 14, 0, 0, Math.PI).slice(1, -1)]; shape(mp, C.ink, { w: 6, instant: true }); fillS(ell(0, 26 + h * .7, 13, h * .3 + 2, 10), C.mag, { instant: true }) } else ln(ell(0, 26, 26, 14, 12, 0, .3, Math.PI - .3), { w: 7 });
+
   });
 }
 
 function marina(x, y, s) {
   withT(x, y, s, 0, () => {
-    ln([[95, 40], [120, -150]], { w: 9 }); ln([[60, 230], [150, 230], [150, 420]], { w: 9 }); ln([[60, 230], [60, 420]], { w: 9 }); // chair
-    solid([[-84, -120], [84, -120], [98, 30], [70, 62], [-70, 62], [-98, 30]], C.ink, {});  // hair behind
-    shape([[-60, 40], [60, 40], [150, 440], [-150, 440]], C.mag, { w: 9 });     // long red dress
-    ln([[-55, 60], [-110, 220], [-20, 250]], { w: 9 }); ln([[55, 60], [110, 220], [20, 250]], { w: 9 });   // arms to folded hands
-    shape(ell(0, 250, 34, 20, 14), C.cream, { w: 7 });
-    shape(ell(0, -70, 70, 84), C.cream, { w: 8, base: 1, a: 1 });               // face
-    solid([[-74, -88], [-4, -158], [0, -128], [4, -158], [74, -88], [76, -40], [52, -110], [0, -132], [-52, -110], [-76, -40]], C.ink, {}); // centre parting
-    ln([[-75, -80], [-84, 40]], { w: 10 }); ln([[75, -80], [84, 40]], { w: 10 });
-    for (let i = 0; i < 7; i++) { const yy = 20 + i * 27, xx = 62 + (i % 2 ? 8 : -4); shape(ell(xx, yy, 13, 17, 12), C.ink, { w: 5, solid: true }) }  // braid over shoulder
-    eye(-28, -74, 8, .3); eye(28, -74, 8, .3); fillS(ell(-42, -46, 13, 8, 12), C.mag, { a: .45 }); fillS(ell(42, -46, 13, 8, 12), C.mag, { a: .45 }); ln([[-20, -22], [20, -22]], { w: 6 }); ln([[0, -60], [-6, -40], [4, -38]], { w: 5 });
+    fillS(ell(0, -80, 90, 100, 24), C.ink, {}); fillS([[-90, -80], [90, -80], [94, 34], [-94, 34]], C.ink, {});   // long dark hair
+    shape([[-62, 40], [62, 40], [150, 440], [-150, 440]], C.mag, { w: 9 });     // long red dress
+    ln([[-58, 62], [-104, 210], [-22, 248]], { w: 9 }); ln([[58, 62], [104, 210], [22, 248]], { w: 9 });   // arms to folded hands
+    shape(ell(0, 250, 32, 19, 14), C.cream, { w: 7 });
+    shape(ell(0, -66, 64, 76), C.cream, { w: 8 });                              // face
+    fillS([[-66, -96], [-8, -146], [0, -120], [8, -146], [66, -96], [62, -120], [0, -168], [-62, -120]], C.ink, {});   // centre parting
+    ln([[0, -172], [0, -146]], { w: 5, col: C.cream });
+    for (let i = 0; i < 5; i++) shape(ell(78 + (i % 2 ? 4 : -2), 34 + i * 30, 14, 17, 12), C.ink, { w: 5 });   // one braid over the shoulder
+    eye(-26, -72, 8, .3); eye(26, -72, 8, .3); fillS(ell(-40, -44, 13, 8, 12), C.mag, { a: .45 }); fillS(ell(40, -44, 13, 8, 12), C.mag, { a: .45 });
+    ln(ell(0, -30, 16, 7, 10, 0, .4, Math.PI - .4), { w: 5 }); ln([[0, -56], [-5, -40], [4, -38]], { w: 5 });
   });
 }
 function table(x, y, s) { withT(x, y, s, 0, () => { shape(rect(-150, 0, 300, 34), C.hi, { w: 8 }); ln([[-120, 34], [-120, 210]], { w: 9 }); ln([[120, 34], [120, 210]], { w: 9 }) }) }
@@ -267,6 +273,25 @@ function scissors(x, y, s, open, rot = 0) {
     dot(0, 0, 11, C.ink); dot(0, 0, 4, C.white);
   });
 }
+function sitePage(x, y, s, rot) {
+  withT(x, y, s, rot, () => {
+    PROG = 1; FILLA = 1;
+    shape(rect(-175, -135, 350, 270), C.yel, { w: 9, instant: true });                       // the page
+    shape(rect(-175, -135, 350, 42), C.cream, { w: 8, instant: true });                      // browser bar
+    dot(-152, -114, 7, C.mag); dot(-132, -114, 7, C.cream); ln(ell(-132, -114, 7, 7, 8), { closed: true, w: 3 }); dot(-112, -114, 7, C.ink);
+    shape(rect(-86, -125, 190, 22), C.white, { w: 4, instant: true });
+    for (let i = 0; i < 5; i++) shape(rect(175 - 12 - (i + 1) * 54, -84, 48, 22), i === 0 ? C.ink : C.yel, { w: 4, instant: true });   // the tabs, "home" in black
+    ln([[-175, -54], [175, -54]], { w: 4 }); ln([[-20, -54], [-20, 135]], { w: 4 });
+    // the winged sculpture
+    fillS(ell(-100, 20, 40, 22, 14), C.ink, { instant: true }); ln([[-70, 10], [-48, -20]], { w: 9 }); fillS(ell(-44, -26, 16, 11, 10), C.ink, { instant: true });
+    ln([[-120, 38], [-128, 82]], { w: 6 }); ln([[-84, 38], [-78, 82]], { w: 6 });
+    shape([[-110, 8], [-160, -36], [-92, -6]], C.cream, { w: 5, instant: true });
+    // title and lines of text
+    ktxt('מדורות', 78, -10, 70, C.ink, 0, { instant: true }); ktxt('2027', 78, 44, 58, C.ink, 0, { instant: true });
+    ln([[20, 84], [150, 84]], { w: 5 }); ln([[52, 102], [150, 102]], { w: 5 });
+    shape(rect(30, 112, 120, 16), C.mag, { w: 4, instant: true });
+  });
+}
 function painting(x, y, s, rot) { withT(x, y, s, rot, () => { shape(rect(-120, -95, 240, 190), C.hi, { w: 10, instant: true }); shape(rect(-90, -66, 180, 132), C.white, { w: 7, solid: true, instant: true }); ln([[-70, 40], [-30, -30], [10, 20], [40, -40], [70, 30]], { col: C.mag, w: 10, prog: 1 }); dot(50, -40, 14, C.ink) }) }
 function sculpture(x, y, s, rot) { withT(x, y, s, rot, () => { shape(rect(-70, 80, 140, 60), C.ink, { w: 7, solid: true, instant: true }); shape(ell(0, 30, 60, 50, 18), C.mag, { w: 8, instant: true }); shape([[-40, -10], [40, -10], [0, -120]], C.hi, { w: 8, instant: true }); dot(-14, 26, 9); dot(14, 26, 9); ln([[0, -120], [30, -160], [50, -150]], { w: 7, prog: 1 }) }) }
 function dancer(x, y, s, rot) { const k = Math.sin(T * 8); withT(x, y, s, rot, () => { shape(ell(0, -110, 32, 32, 14), C.cream, { w: 7, instant: true }); shape([[0, -76], [40, 40], [-40, 40]], C.mag, { w: 7, instant: true }); ln([[0, -60], [-80, -100 - k * 20]], { w: 8, prog: 1 }); ln([[0, -60], [80, -110 + k * 20]], { w: 8, prog: 1 }); ln([[-14, 40], [-40, 120]], { w: 8, prog: 1 }); ln([[14, 40], [60, 100 + k * 10]], { w: 8, prog: 1 }) }) }
@@ -308,7 +333,6 @@ const SCENES = [
 ];
 function sBaby() {
   at(0, .6); baby(540, 860, 1.55, { mouth: 0, wave: true });
-  if (at(.55, .4)) { const k = pop(.55); withT(540, 470, k, Math.sin(T * 4) * .1, () => { const p = []; for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, xx = 16 * Math.pow(Math.sin(a), 3), yy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); p.push([xx * 5, yy * 5]) } shape(p, C.mag, { w: 8 }) }) }
   at(.2, .5); kidSun(170, 420, 85);
 }
 function sSister() {
@@ -319,8 +343,7 @@ function sSister() {
 function sMarina() {
   at(0, .5); chair(270, 860, 1.1); table(540, 960, 1.0);
   at(.1, .7); marina(800, 760, 1.05);
-  if (at(.55, .6)) { ktxt('מרינה', 300, 440, 170, C.mag, -.08, { stroke: 8 }) }
-  if (at(1.0, .5)) { star(380, 600, 26); ln([[250, 640], [200, 600]], { w: 6 }); ln([[280, 620], [270, 570]], { w: 6 }) }
+  if (at(.45, .5)) label('מרינה', 800, 400, 800, 560, 150, C.mag, -.04);
 }
 function sKislev() {
   at(0, .45); calendar(540, 720, 1.0);
@@ -331,7 +354,6 @@ function sKislev() {
 function sTomb() {
   at(0, .5); tomb(540, 900, 1.15);
   at(.4, .4); star(170, 430, 30); star(910, 400, 34);
-  if (LT > .9) qmark(880, 1110, 220, C.mag);
 }
 const MAPP = { m: [540, 470], c: [280, 960], t: [800, 960] };
 function mapIcons(lt0, lines = 1, droopAll = 0) {
@@ -352,7 +374,7 @@ function mapIcons(lt0, lines = 1, droopAll = 0) {
 function sMap() {
   mapIcons(0);
   if (LT > .55) qmark(540, 790, 260 * pop(.55), C.mag, true);
-  if (T > 9.4) { at(.0, .01); baby(540, 1230, .55 * pop(9.4 - 8.85), {}); babble(620, 1220, .75, -.7, .9) }
+  if (T > 9.4) { at(.0, .01); baby(540, 1230, .55 * pop(9.4 - 8.85), { confused: true }); babble(620, 1220, .75, -.7, .9) }
 }
 function sYesNo() {
   const tk = 10.85 - 10.75, tl = 11.15 - 10.75;
@@ -361,7 +383,7 @@ function sYesNo() {
   if (LT > .25) { PROG = 1; ktxt('או', 540, 640, 130, C.ink, .1, { instant: true }) }
 }
 function sBabyTalk() {
-  at(0, .4); baby(540, 1000, 1.35, { wave: true });
+  at(0, .4); baby(540, 1000, 1.35, { confused: true });
   babble(540, 1032, 1.05, 0, .8, 175, true);
 }
 function sMash() {
@@ -374,11 +396,11 @@ function sMash() {
     if (LT > .55) withT(0, -491, pop(.55), Math.sin(T * 6) * .08, () => hanukkiah(0, 0, .35, 9));
   });
   for (let i = 0; i < 3; i++) withT(250 + i * 60, 1110 - i * 60, pop(.1 + i * .08), 0, () => { PROG = 1; FILLA = 1; shape(ell(0, 0, 14 + i * 6, 12 + i * 5, 12), C.white, { w: 6 }) });
-  at(-1, .01); baby(170, 1250, .55, {}); babble(240, 1262, .6, -.7, .8);
+  at(-1, .01); baby(170, 1250, .55, { confused: true }); babble(240, 1262, .6, -.7, .8);
 }
 function sWhat() {
   qmark(540, 760, 720 * pop(0, .4), C.mag, true);
-  at(.6, .01); baby(770, 1210, .6 * pop(.5), {}); babble(690, 1210, .7, -2.4, .9);
+  at(.6, .01); baby(770, 1210, .6 * pop(.5), { confused: true }); babble(690, 1210, .7, -2.4, .9);
 }
 const CUTS = [17.72, 17.98, 18.24];
 function sCut() {
@@ -412,7 +434,7 @@ function sFire() {
     fillS([[0, -100 * k], [40, 0], [0, 40], [-40, 0]], C.white, { instant: true, base: .9 });
   });
   for (let i = 0; i < 14; i++) { const r = mulberry(i * 13 + 1); const st = r() * 3; const age = (LT - st) % 1.6; if (LT < st) continue; dot(540 + (r() - .5) * 300 + Math.sin(age * 6 + i) * 20, 900 - age * 420, 7 * (1 - age / 1.6) + 2, r() < .5 ? C.hi : C.mag) }
-  if (LT > w[1]) { const k = clamp((LT - w[1]) / .45); painting(lerp(1200, 220, easeOut(k)), 1010, .9, lerp(.8, -.12, easeOut(k))) }
+  if (LT > w[1]) { const k = clamp((LT - w[1]) / .45); sitePage(lerp(1300, 225, easeOut(k)), 990, .82, lerp(.8, -.1, easeOut(k))) }
   if (LT > w[2]) { const k = clamp((LT - w[2]) / .45); sculpture(lerp(-200, 860, easeOut(k)), 1000, .95, lerp(-.8, .1, easeOut(k))) }
   if (LT > w[2] + .3) { const k = clamp((LT - w[2] - .3) / .45); dancer(lerp(-200, 190, easeOut(k)), 760, .9, 0) }
 }
