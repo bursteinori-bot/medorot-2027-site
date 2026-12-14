@@ -67,8 +67,7 @@ function mk(pts, o = {}) {
   const w = (o.w || 13) * (o.keep ? 1 : WF), col = o.keep ? (o.col || PK) : PK;
   X.save(); X.lineCap = 'round'; X.lineJoin = 'round';
   const ga = X.globalAlpha * (o.a ?? 1);
-  trace(p); X.lineWidth = w; X.strokeStyle = o.keep ? col : PKD; X.globalAlpha = ga; X.stroke();
-  if (!o.keep && w > 6) { X.lineWidth = w * .72; X.strokeStyle = PK; X.stroke(); X.globalAlpha = ga * .28; X.strokeStyle = C.white; X.lineWidth = w * .22; X.translate(-w * .08, -w * .08); trace(p); X.stroke() }
+  trace(p); X.lineWidth = w; X.strokeStyle = col; X.globalAlpha = ga; X.stroke();
   X.restore();
 }
 // a closed loop the way a child draws it: it never quite meets itself, the end rides over the start
@@ -116,7 +115,7 @@ const GL = {
   'א': [.72, [[[.04, 0], [.7, 1]], [[.66, 0], [.58, .44]], [[.08, 1], [.18, .56]]]],
   'ב': [.7, [[[.02, 0], [.58, 0], [.6, .97]], [[0, .97], [.72, .97]]]],
   'ג': [.48, [[[.1, 0], [.38, 0], [.4, 1]], [[.4, .58], [.04, 1]]]],
-  'ד': [.68, [[[0, 0], [.7, 0]], [[.54, 0], [.54, 1]]]],
+  'ד': [.66, [[[0, .02], [.66, 0], [.7, .06]], [[.58, 0], [.58, 1]]]],
   'ה': [.68, [[[0, 0], [.64, 0], [.64, 1]], [[.08, .4], [.08, 1]]]],
   'ו': [.28, [[[0, .06], [.2, 0], [.2, 1]]]],
   'י': [.28, [[[0, .04], [.2, 0], [.2, .42]]]],
@@ -142,10 +141,10 @@ function kword(str, x, y, size, o = {}) {
   const ltr = /^[0-9 ]+$/.test(str), chars = [...str], sp = size * .16;
   const tot = chars.reduce((a, ch) => a + (GL[ch] ? GL[ch][0] : .5) * size + sp, -sp);
   let cur = ltr ? -tot / 2 : tot / 2;
-  const w = o.w || Math.max(7, size * .12), col = o.col || C.mag;
+  const w = o.w || Math.max(5, size * .085), col = o.col || C.mag;
   withT(x, y, 1, o.rot || 0, () => chars.forEach((ch, i) => {
     const g = GL[ch]; if (!g) return; const cw = g[0] * size, xl = ltr ? cur : cur - cw; cur = ltr ? cur + cw + sp : cur - cw - sp;
-    const r = mulberry(hsh(i, size, x, y)), dy = (r() - .5) * size * .12, rot = (r() - .5) * .22, sc = .9 + r() * .2;
+    const r = mulberry(hsh(i, size, x, y)), dy = (r() - .5) * size * .07, rot = (r() - .5) * .12, sc = .94 + r() * .12;
     withT(xl + cw / 2, dy, sc, rot, () => {
       const P = q => [(q[0] - g[0] / 2) * size, (q[1] - .5) * size];
       if (g[1] === 'O') { kidO(0, 0, cw * .45, size * .5, { w, col, prog: o.prog }); return }
@@ -156,11 +155,11 @@ function kword(str, x, y, size, o = {}) {
 // a word with a big loopy arrow pointing at something
 function label(txt, x, y, tx, ty, size = 110, col = C.mag) {
   kword(txt, x, y, size, { col });
-  const a = Math.atan2(ty - y, tx - x), sx = x + Math.cos(a) * size * .75, sy = y + Math.sin(a) * size * .7, nx = -Math.sin(a), ny = Math.cos(a), bend = 70;
+  const a = Math.atan2(ty - y, tx - x), sx = x + Math.cos(a) * size * .75, sy = y + Math.sin(a) * size * .7, nx = -Math.sin(a), ny = Math.cos(a), bend = Math.min(70, Math.hypot(tx - sx, ty - sy) * .25);
   const p = []; for (let i = 0; i <= 20; i++) { const k = i / 20, b = Math.sin(k * Math.PI) * bend; p.push([lerp(sx, tx, k) + nx * b, lerp(sy, ty, k) + ny * b]) }
-  mk(p, { w: 10, col });
+  mk(p, { w: 8, col });
   const q = p[p.length - 3], d = Math.atan2(ty - q[1], tx - q[0]);
-  mk([[tx - Math.cos(d - .6) * 42, ty - Math.sin(d - .6) * 42], [tx, ty], [tx - Math.cos(d + .6) * 42, ty - Math.sin(d + .6) * 42]], { w: 10, col, wob: 0 });
+  mk([[tx - Math.cos(d - .6) * 42, ty - Math.sin(d - .6) * 42], [tx, ty], [tx - Math.cos(d + .6) * 32, ty - Math.sin(d + .6) * 32]], { w: 8, col, wob: 0 });
 }
 
 // ---------- audio-driven mouths ----------
@@ -195,7 +194,7 @@ function baby(x, y, s, o = {}) {
     mk([[80, 130], [150, 80 - wv], [176, 30 - wv]], { col: I, w: 12 }); rake(176, 30 - wv, -.9, 28, { col: I });
     mk([[-40, 268], [-46, 332]], { col: I, w: 12 }); mk([[-46, 332], [-84, 336]], { col: I, w: 12 });
     mk([[40, 268], [46, 332]], { col: I, w: 12 }); mk([[46, 332], [84, 336]], { col: I, w: 12 });
-    if (o.confused) for (let i = 0; i < 2; i++) { const a = T * 1.8 + i * Math.PI; kword('?', Math.cos(a) * 185, -175 + Math.sin(a) * 60, 80, { col: i ? M : I, rot: Math.sin(a) * .3, prog: 1, w: 11 }) }
+    if (o.confused) for (let i = 0; i < 2; i++) { const a = T * 1.8 + i * Math.PI; kword('?', Math.cos(a) * 185, -175 + Math.sin(a) * 60, 64, { col: i ? M : I, rot: Math.sin(a) * .3, prog: 1 }) }
   });
 }
 function sister(x, y, s, o = {}) {
@@ -253,7 +252,7 @@ function hanukkiah(x, y, s, lit) {
     for (let k = 1; k <= 4; k++) mk(ell(0, 40, 58 * k, 40 * k * .9, 14, 0, 0, Math.PI), { col: I, w: 11 });   // arms bending up
     for (let i = 0; i < 9; i++) {
       const xx = (i - 4) * 58, top = i === 4 ? -60 : 0, y0 = i === 4 ? 40 : 40;
-      box(xx - 12, top - 66, 24, 66 + (i === 4 ? 100 : 0), { col: i % 2 ? C.mag : I, w: 8, poke: 6 });
+      mk([[xx, top + (i === 4 ? 100 : 0)], [xx + 2, top - 62]], { w: 13 });
       if (i < lit || (i === 4 && lit > 0)) flame(xx, top - 92, .6);
     }
   });
@@ -264,13 +263,13 @@ function calendar(x, y, s) {
     scrib(rect(-244, -254, 488, 122), { col: C.mag, w: 12, gap: 19, ang: -.3 });
     box(-250, -260, 500, 540, { col: I, w: 13 }); mk([[-250, -130], [250, -128]], { col: I, w: 11 });
     kidO(-120, -268, 16, 30, { col: I, w: 10 }); kidO(120, -268, 16, 30, { col: I, w: 10 });
-    kword('כסלו', 0, -196, 104, { col: I, w: 14 });
+    kword('כסלו', 0, -196, 86, { col: I });
     for (let i = 1; i < 4; i++) mk([[-236, -130 + i * 100], [236, -128 + i * 100]], { col: I, w: 6, flat: true });
     for (let j = 1; j < 5; j++) mk([[-250 + j * 100, -120], [-250 + j * 100, 270]], { col: I, w: 6, flat: true });
     kidO(100, 120, 44, 40, { col: C.mag, w: 10 }); dot(-100, 220, 14, I);
   });
 }
-function rainDrops(t0) { if (LT < t0) return; for (let i = 0; i < 20; i++) { const r = mulberry(i * 77 + 3); const xx = r() * W, sp = 700 + r() * 300, yy = ((r() * 2000 + (LT - t0) * sp) % 1500) + 180; mk([[xx, yy], [xx - 8, yy + 36]], { col: C.ink, w: 8, prog: 1, wob: 0 }) } }
+function rainDrops(t0) { if (LT < t0) return; for (let i = 0; i < 9; i++) { const r = mulberry(i * 77 + 3); const xx = r() * W, sp = 700 + r() * 300, yy = ((r() * 2000 + (LT - t0) * sp) % 1500) + 180; mk([[xx, yy], [xx - 8, yy + 36]], { col: C.ink, w: 8, prog: 1, wob: 0 }) } }
 function cloudPts() { const bumps = [[-150, 20, 70], [-80, -40, 80], [20, -60, 90], [120, -30, 80], [170, 30, 60], [60, 60, 80], [-60, 60, 80]], out = []; for (let i = 0; i < 64; i++) { const a = i / 64 * Math.PI * 2; let best = 0; for (const [bx, by, br] of bumps) { const dx = Math.cos(a), dy = Math.sin(a); const b = bx * dx + by * dy, c = bx * bx + by * by - br * br, d = b * b - c; if (d > 0) best = Math.max(best, b + Math.sqrt(d)) } out.push([Math.cos(a) * best, Math.sin(a) * best * .8]) } return out }
 function cloud(x, y, s, o = {}) { withT(x, y, s, 0, () => { if (o.clear) { X.save(); X.fillStyle = BG; X.beginPath(); cloudPts().forEach((q, i) => i ? X.lineTo(q[0], q[1]) : X.moveTo(q[0], q[1])); X.fill(); X.restore() } loop(cloudPts(), { col: C.ink, w: o.w || 12 / s }) }) }
 function tomb(x, y, s, candles = true) {
@@ -346,7 +345,7 @@ function makeBoard() {
   X.globalAlpha = .35; mk(ell(380, 2250, 1250, 1500, 60, -.15, Math.PI * 1.08, Math.PI * 1.62), { col: '#E98CBE', w: 7, prog: 1, keep: true });
   X = keep;
 }
-function paper(bg = BG, ghosts = true) { X.fillStyle = bg; X.fillRect(0, 0, W, H); if (ghosts && BOARD) X.drawImage(BOARD, 0, 0) }
+function paper(bg = BG) { X.fillStyle = bg; X.fillRect(0, 0, W, H) }
 
 // ---------- babble letters flying out of the baby's mouth ----------
 const BAB = ['ב', 'ג', 'ד', 'או', 'ו', 'ה', 'א', 'מ', 'בו', '!'];
@@ -355,7 +354,7 @@ function babble(mx, my, s = 1, dir = -Math.PI / 2, spread = 1.0, r0 = 0, sides =
     const age = T - t; if (age < 0 || age > 1.4) continue; if (env(t) * 3.2 < .2) continue;
     const r = mulberry(Math.floor(t * 100)); const ang = (sides ? (r() < .5 ? -.5 : -Math.PI + .5) : dir) + (r() - .5) * spread, sp = 260 + r() * 160;
     const x = mx + Math.cos(ang) * (r0 + sp * age) * s, y = my + Math.sin(ang) * (r0 + sp * age) * s - 60 * age * age;
-    X.save(); X.globalAlpha = clamp(1.4 - age); kword(BAB[Math.floor(r() * BAB.length)], x, y, (70 + r() * 40) * s * (.6 + easeOut(clamp(age * 4)) * .4), { col: r() < .55 ? C.mag : C.ink, rot: (r() - .5) * .8, prog: 1 }); X.restore();
+    X.save(); X.globalAlpha = clamp(1.4 - age); kword(BAB[Math.floor(r() * BAB.length)], x, y, (52 + r() * 28) * s * (.6 + easeOut(clamp(age * 4)) * .4), { col: r() < .55 ? C.mag : C.ink, rot: (r() - .5) * .8, prog: 1 }); X.restore();
   }
 }
 
@@ -369,28 +368,27 @@ function sBaby() { at(0, .6); baby(540, 860, 1.55, { mouth: 0, wave: true }); at
 function sSister() {
   at(0, .5); baby(250, 1100, .78, { mouth: 0 });
   at(.1, .6); sister(780, 860, 1.12, { reach: 330, point: 1.3 });
-  if (at(.7, .3)) { withT(470, 470, pop(.7 * .6), 0, () => { cloud(0, 0, .85, { clear: true }); qmark(0, 10, 200, C.mag) }) }
+  if (at(.7, .3)) { withT(460, 470, pop(.7 * .6), 0, () => { cloud(0, 0, 1.0, { clear: true }); qmark(0, 8, 130, C.mag) }) }
 }
 function sMarina() {
   at(0, .5); chair(270, 900, 1.05); table(560, 990, 1.0);
   at(.1, .7); marina(800, 790, 1.0);
-  if (at(.5, .5)) label('מרינה', 470, 430, 740, 620, 130);
+  if (at(.5, .5)) label('מרינה', 800, 440, 800, 590, 88);
 }
 function sKislev() {
-  at(0, .45); calendar(540, 700, 1.0);
+  at(0, .45); calendar(540, 640, .88);
   const lit = Math.floor(clamp((LT - .2) / .9) * 9);
-  at(.2, .4); hanukkiah(540, 1120, .95, lit);
-  PROG = 1; cloud(180, 320, .45); rainDrops(.15);
+  at(.2, .4); hanukkiah(540, 1170, .85, lit);
 }
 function sTomb() { at(0, .5); tomb(540, 900, 1.15); at(.6, .4); star(170, 430, 46); star(910, 400, 52); }
-const MAPP = { m: [540, 470], c: [280, 960], t: [800, 960] };
+const MAPP = { m: [540, 440], c: [245, 1000], t: [835, 1000] };
 function mapIcons(lt0, lines = 1, droopAll = 0) {
   const { m, c, t } = MAPP, pairs = [[m, c], [m, t], [c, t]];
   pairs.forEach(([a, b], i) => {
     const droop = Array.isArray(droopAll) ? droopAll[i] : droopAll;
-    if (droop <= 0) { at(lt0 + .3 + i * .15, .35); mk([a, b], { col: C.mag, w: 11 }) }
+    if (droop <= 0) { at(lt0 + .3 + i * .15, .35); const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, ga = i < 2 ? 150 : 135; mk([[a[0] + ux * ga, a[1] + uy * ga], [b[0] - ux * 135, b[1] - uy * 135]], { w: 9 }) }
     else { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, L = Math.hypot(mx - a[0], my - a[1]), e = easeOut(clamp(droop));
-      for (const [p, q] of [[a, [mx, my]], [b, [mx, my]]]) { const ang0 = Math.atan2(q[1] - p[1], q[0] - p[0]); let d = Math.PI / 2 - ang0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; const ang = ang0 + d * e, L2 = L * (1 - .25 * e); mk([p, [p[0] + Math.cos(ang) * L2, p[1] + Math.sin(ang) * L2]], { col: C.mag, w: 11, prog: 1 }) } }
+      for (const [p0, q] of [[a, [mx, my]], [b, [mx, my]]]) { const u0 = Math.atan2(q[1] - p0[1], q[0] - p0[0]), gp = p0 === a && i < 2 ? 150 : 135, p = [p0[0] + Math.cos(u0) * gp, p0[1] + Math.sin(u0) * gp]; const ang0 = Math.atan2(q[1] - p[1], q[0] - p[0]); let d = Math.PI / 2 - ang0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; const ang = ang0 + d * e, L2 = (L - gp) * (1 - .25 * e); mk([p, [p[0] + Math.cos(ang) * L2, p[1] + Math.sin(ang) * L2]], { w: 9, prog: 1 }) } }
   });
   const fl = ph => Math.sin(T * 2.4 + ph) * 7;
   at(lt0, .5); withT(m[0], m[1] + fl(0), 1, 0, () => marina(0, 0, .42));
@@ -399,16 +397,16 @@ function mapIcons(lt0, lines = 1, droopAll = 0) {
 }
 function sMap() {
   mapIcons(0);
-  if (LT > .55) qmark(540, 790, 260 * pop(.55), C.mag, true);
-  if (T > 9.4) { PROG = 1; baby(540, 1230, .55 * pop(9.4 - 8.85), { confused: true }); babble(620, 1220, .75, -.7, .9) }
+  if (LT > .55) qmark(540, 805, 220 * pop(.55), C.mag, true);
+  if (T > 9.4) { PROG = 1; baby(540, 1225, .55 * pop(9.4 - 8.85), { confused: true }); babble(610, 1230, .7, -.1, .5) }
 }
 function sYesNo() {
   const tk = 10.85 - 10.75, tl = 11.15 - 10.75;
-  if (LT > tk) withT(770, 850, pop(tk), Math.sin(T * 5) * .06, () => { PROG = 1; mk([[0, 100], [0, 460]], { col: C.ink, w: 14 }); box(-170, -120, 340, 240, { col: C.ink, w: 13 }); kword('כן', 40, 0, 130, { col: C.ink, prog: 1, w: 16 }); mk([[-140, 0], [-110, 40], [-50, -50]], { col: C.mag, w: 16, prog: 1 }) });
-  if (LT > tl) withT(310, 880, pop(tl), Math.sin(T * 5 + 1) * .06, () => { PROG = 1; mk([[0, 100], [0, 430]], { col: C.ink, w: 14 }); scrib(rect(-164, -114, 328, 228), { col: C.mag, w: 12, gap: 22, prog: 1 }); box(-170, -120, 340, 240, { col: C.ink, w: 13 }); kword('לא', 40, 0, 130, { col: C.ink, prog: 1, w: 16 }); mk([[-135, -40], [-65, 40]], { col: C.ink, w: 16, prog: 1 }); mk([[-65, -40], [-135, 40]], { col: C.ink, w: 16, prog: 1 }) });
-  if (LT > .25) kword('או', 540, 640, 120, { col: C.ink, rot: .1, prog: clamp((LT - .25) / .25), w: 15 });
+  if (LT > tk) withT(770, 850, pop(tk), Math.sin(T * 5) * .06, () => { PROG = 1; mk([[0, 100], [0, 460]], { col: C.ink, w: 14 }); box(-170, -120, 340, 240, { col: C.ink, w: 13 }); kword('כן', 40, 0, 100, { col: C.ink, prog: 1 }); mk([[-140, 0], [-110, 40], [-50, -50]], { col: C.mag, w: 16, prog: 1 }) });
+  if (LT > tl) withT(310, 880, pop(tl), Math.sin(T * 5 + 1) * .06, () => { PROG = 1; mk([[0, 100], [0, 430]], { col: C.ink, w: 14 }); scrib(rect(-164, -114, 328, 228), { col: C.mag, w: 12, gap: 22, prog: 1 }); box(-170, -120, 340, 240, { col: C.ink, w: 13 }); kword('לא', 40, 0, 100, { col: C.ink, prog: 1 }); mk([[-135, -40], [-65, 40]], { col: C.ink, w: 16, prog: 1 }); mk([[-65, -40], [-135, 40]], { col: C.ink, w: 16, prog: 1 }) });
+  if (LT > .25) kword('או', 540, 640, 90, { col: C.ink, rot: .1, prog: clamp((LT - .25) / .25) });
 }
-function sBabyTalk() { at(0, .4); baby(540, 1000, 1.35, { confused: true }); babble(540, 1032, 1.05, 0, .8, 175, true) }
+function sBabyTalk() { at(0, .4); baby(540, 930, 1.25, { confused: true }); babble(540, 960, 1.0, 0, .8, 165, true) }
 function sMash() {
   withT(565, 700, pop(0, .3), 0, () => { PROG = 1; cloud(0, 0, 1.9, { w: 7 }) });
   withT(565, 760, .5, 0, () => {
@@ -420,14 +418,14 @@ function sMash() {
   for (let i = 0; i < 3; i++) withT(250 + i * 60, 1110 - i * 60, pop(.1 + i * .08), 0, () => kidO(0, 0, 14 + i * 6, 12 + i * 5, { col: C.ink, w: 8, prog: 1 }));
   PROG = 1; baby(170, 1250, .55, { confused: true }); babble(240, 1262, .6, -.7, .8);
 }
-function sWhat() { qmark(540, 760, 720 * pop(0, .4), C.mag, true); if (LT > .6) { PROG = 1; baby(770, 1210, .6 * pop(.5), { confused: true }); babble(690, 1210, .7, -2.4, .9) } }
+function sWhat() { qmark(500, 690, 600 * pop(0, .4), C.mag, true); if (LT > .6) { PROG = 1; baby(800, 1180, .58 * pop(.5), { confused: true }); babble(860, 1190, .65, -.6, .6) } }
 const CUTS = [17.72, 17.98, 18.24];
 function sCut() {
   const { m, c, t } = MAPP, pairs = [[m, c], [m, t], [c, t]];
   const dro = CUTS.map(ct => T > ct ? (T - ct) / .45 : 0);
   mapIcons(-1, 1, dro);
   const qd = dro[2];
-  if (qd <= 0) qmark(540, 790, 260, C.mag, true); else if (qd < 2.5) withT(540, 790 + 900 * Math.pow(qd / 2.5, 2), 1, qd, () => qmark(0, 0, 260, C.mag, true));
+  if (qd <= 0) qmark(540, 805, 220, C.mag, true); else if (qd < 2.5) withT(540, 805 + 900 * Math.pow(qd / 2.5, 2), 1, qd, () => qmark(0, 0, 220, C.mag, true));
   const G = [(m[0] + c[0] + t[0]) / 3, (m[1] + c[1] + t[1]) / 3];
   const P = pairs.map(([a, b]) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; let dx = G[0] - mx, dy = G[1] - my; const L = Math.hypot(dx, dy); dx /= L; dy /= L; return { x: mx - dx * 115, y: my - dy * 115, rot: Math.atan2(dy, dx) + Math.PI } });
   const K = [[17.5, { x: 1300, y: 560, rot: P[0].rot }], [CUTS[0] - .05, P[0]], [CUTS[0] + .05, P[0]], [CUTS[1] - .06, P[1]], [CUTS[1] + .05, P[1]], [CUTS[2] - .06, P[2]], [CUTS[2] + .08, P[2]], [CUTS[2] + .5, { x: -320, y: 1300, rot: P[2].rot }]];
@@ -442,24 +440,23 @@ function sCut() {
 }
 function sFire() {
   const w = [20.32, 20.72, 21.22, 21.84].map(t => t - 19.9);
-  if (LT > .05) { const k = pop(.05, .5); rays(540, 470, 620 * k, 1) }
+  if (LT > .05) { const k = pop(.05, .5); rays(540, 430, 480 * k, 1) }
   at(0, .4); withT(540, 1110, 1, 0, () => { loop([[-220, 60], [200, -30], [215, 10], [-205, 100]], { col: C.ink, w: 13 }); loop([[220, 60], [-200, -30], [-215, 10], [205, 100]], { col: C.ink, w: 13 }) });
   const g = pop(0, .5); if (g > 0) withT(540, 1070, g, 0, () => {
     PROG = 1; const k = 1 + Math.sin(T * 11) * .06;
-    const outer = [[0, -330 * k], [70, -200], [150, -120 * k], [160, 20], [0, 60], [-160, 20], [-140, -150 * k], [-80, -110], [-60, -250 * k]];
+    const outer = [[0, -340 * k], [40, -230], [70, -180], [110, -250 * k], [130, -150], [165, -60], [150, 20], [80, 58], [0, 66], [-80, 58], [-150, 20], [-165, -70], [-130, -190 * k], [-100, -110], [-60, -170], [-40, -260 * k], [-20, -220]];
     scrib(outer, { col: C.mag, w: 14, gap: 22, ang: .2 + Math.sin(T * 5) * .05, prog: 1 }); loop(outer, { col: C.mag, w: 14, prog: 1 });
-    loop([[0, -200 * k], [70, -70], [80, 20], [0, 46], [-80, 20], [-50, -100]], { col: C.ink, w: 11, prog: 1 });
+    mk([[-10, -170 * k], [40, -80], [60, 0], [0, 40], [-60, 0], [-50, -70], [-20, -110], [-10, -170 * k]], { w: 11, prog: 1 });
   });
-  for (let i = 0; i < 14; i++) { const r = mulberry(i * 13 + 1); const st = r() * 3; const age = (LT - st) % 1.6; if (LT < st) continue; dot(540 + (r() - .5) * 300 + Math.sin(age * 6 + i) * 20, 900 - age * 420, 7 * (1 - age / 1.6) + 3, r() < .5 ? C.ink : C.mag, { prog: 1 }) }
-  if (LT > w[1]) { const k = clamp((LT - w[1]) / .45); sitePage(lerp(1300, 225, easeOut(k)), 990, .82, lerp(.8, -.1, easeOut(k))) }
-  if (LT > w[2]) { const k = clamp((LT - w[2]) / .45); sculpture(lerp(-200, 860, easeOut(k)), 1000, .95, lerp(-.8, .1, easeOut(k))) }
-  if (LT > w[2] + .3) { const k = clamp((LT - w[2] - .3) / .45); dancer(lerp(-200, 190, easeOut(k)), 760, .9, 0) }
+  for (let i = 0; i < 14; i++) { const r = mulberry(i * 13 + 1); const st = r() * 3; const age = (LT - st) % 1.6; if (LT < st) continue; dot(540 + (r() - .5) * 220 + Math.sin(age * 6 + i) * 16, 820 - age * 200, 7 * (1 - age / 1.6) + 3, r() < .5 ? C.ink : C.mag, { prog: 1 }) }
+  if (LT > w[1]) { const k = clamp((LT - w[1]) / .45); sitePage(lerp(-300, 230, easeOut(k)), 700, .8, lerp(-.8, -.06, easeOut(k))) }
+  if (LT > w[2]) { const k = clamp((LT - w[2]) / .45); sculpture(lerp(1300, 870, easeOut(k)), 790, .85, lerp(.8, .06, easeOut(k))) }
 }
 function sEnd() {
   X.save(); const k = clamp((T - 22.45) / .5);
   if (k < 1 && T >= 22.45) { X.beginPath(); X.rect(0, 0, W, H); X.clip(); X.strokeStyle = C.yel; X.lineWidth = 210; X.lineCap = 'round'; X.beginPath(); const rows = 11, n = Math.floor(k * rows * 2); for (let i = 0; i <= n; i++) { const row = Math.floor(i / 2), y = -60 + row * 205, x = (i % 2 === row % 2) ? -80 : W + 80; i ? X.lineTo(x, y) : X.moveTo(x, y) } X.stroke(); X.restore(); return }
   X.restore(); if (T < 22.95) return;
-  paper(C.yel, false);
+  paper(C.yel);
   const lt = T - 22.95; LT = lt;
   if (IMG.logo) { const lw = 760, lh = lw * 73.82 / 367.33, kk = pop(0, .45); X.save(); X.translate(540, 330); X.scale(kk, kk); X.drawImage(IMG.logo, -lw / 2, -lh / 2, lw, lh); X.restore() }
   withT(540, 700, pop(.15), -.02, () => ktxt('הַקּוֹל הַקּוֹרֵא', 0, 0, 150, C.ink));
@@ -487,7 +484,7 @@ const CAPS = [
 ];
 function captions() {
   const c = CAPS.find(c => T >= c.t0 && T < c.t1); if (!c) return;
-  const size = c.baby ? 66 : 76, font = `900 ${size}px ${FR}`, maxW = 860;
+  const size = c.baby ? 64 : 72, font = `900 ${size}px ${FR}`, maxW = 860;
   X.save(); X.font = font; X.direction = 'rtl';
   const words = c.w.map(([s, t]) => ({ s, t, w: X.measureText(s).width }));
   const label = null; X.font = `700 ${size * .8}px ${FR}`; const lw = label ? X.measureText(label).width + 22 : 0; X.font = font;
@@ -496,22 +493,19 @@ function captions() {
   const lh = size * 1.32, k = pop(c.t0 - (LT = T, 0), .25); LT = T;
   const baseY = 1455 - (lines.length - 1) * lh / 2;
   const kk = easeOutBack(clamp((T - c.t0) / .22));
-  X.translate(540, baseY); X.scale(.85 + .15 * kk, .85 + .15 * kk); X.rotate(c.baby ? .02 : -.012);
+  X.translate(540, baseY); X.scale(.92 + .08 * kk, .92 + .08 * kk); X.rotate(c.baby ? .015 : -.01);
   lines.forEach((ln_, li) => {
     const tw = ln_.reduce((a, w) => a + w.w, 0) + sp * (ln_.length - 1) + (li === 0 ? lw : 0);
     const y = li * lh, pad = 34;
-    // tape behind the line
-    const r = mulberry(hsh(li, c.t0));
-    X.save(); X.fillStyle = C.yel; X.globalAlpha = 1; X.beginPath();
-    const x0 = -tw / 2 - pad, x1 = tw / 2 + pad, y0 = y - lh * .55, y1 = y + lh * .45;
-    X.moveTo(x0, y0 + r() * 6); for (let x = x0; x <= x1; x += 40) X.lineTo(x, y0 + (r() - .5) * 6); X.lineTo(x1 + r() * 8, y0); X.lineTo(x1 - r() * 8, y1);
-    for (let x = x1; x >= x0; x -= 40) X.lineTo(x, y1 + (r() - .5) * 6); X.closePath(); X.fill();
-    X.lineWidth = 4; X.strokeStyle = C.ink; X.globalAlpha = .9; X.stroke(); X.restore();
+    { const r = mulberry(hsh(li, c.t0)), pad = 30, x0 = -tw / 2 - pad, x1 = tw / 2 + pad, y0 = y - lh * .52, y1 = y + lh * .44;
+      X.save(); X.shadowBlur = 0; X.fillStyle = '#FBEF86'; X.beginPath();
+      X.moveTo(x0, y0 + r() * 5); for (let xx = x0; xx <= x1; xx += 40) X.lineTo(xx, y0 + (r() - .5) * 5); X.lineTo(x1 + r() * 6, y0); X.lineTo(x1 - r() * 6, y1);
+      for (let xx = x1; xx >= x0; xx -= 40) X.lineTo(xx, y1 + (r() - .5) * 5); X.closePath(); X.fill(); X.restore() }
     let x = tw / 2;
     if (li === 0 && label) { X.font = `700 ${size * .8}px ${FR}`; X.fillStyle = C.mag; X.textAlign = 'right'; X.textBaseline = 'middle'; X.fillText(label, x, y + 2); x -= lw; X.font = font }
     for (const w of ln_) {
       const on = T >= w.t - .04, k2 = clamp((T - w.t + .04) / .12);
-      X.fillStyle = c.baby ? C.mag : C.ink; X.globalAlpha = on ? 1 : .26; X.textAlign = 'right'; X.textBaseline = 'middle';
+      X.fillStyle = c.baby ? PK : C.ink; X.globalAlpha = on ? 1 : .22; X.textAlign = 'right'; X.textBaseline = 'middle';
       X.save(); X.translate(x, y - (on ? (1 - k2) * 10 : 0)); X.fillText(w.s, 0, 0); X.restore();
       X.globalAlpha = 1; x -= w.w + sp;
     }
@@ -545,7 +539,7 @@ function render(t) {
 window.ready = (async () => {
   await document.fonts.load(`900 80px ${FR}`, 'אבג'); await document.fonts.load(`700 80px ${FR}`, 'אבג');
   await Promise.all([loadImg('mark', 'logo-mark.svg'), loadImg('logo', 'logo.svg')]);
-  makeBoard(); return true;
+  return true;
 })();
 window.render = render;
 window.renderCover = function () {
