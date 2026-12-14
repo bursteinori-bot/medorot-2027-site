@@ -1,5 +1,5 @@
 // Medorot 2027 — open-call reel. Kid-crayon animation drawn in canvas, frame-exact: render(t) draws time t.
-const W = 1080, H = 1920, FPS = 30, DUR = 27.0;
+const W = 1080, H = 1920, FPS = 30, DUR = 26.4;
 const C = { cream: '#FEFAEE', paper: '#FBF3DF', yel: '#F7E600', mag: '#E13D96', ink: '#111111', blue: '#E13D96', white: '#FFFFFF', hi: '#FEFAEE' };
 const cv = document.getElementById('c'), X = cv.getContext('2d');
 const FR = '"Frank Ruhl Libre"', KID = '"Amatic SC"';
@@ -110,12 +110,11 @@ function ktxt(s, x, y, size, col = C.ink, rot = 0, o = {}) {
   const a = o.instant ? 1 : clamp(PROG * 1.4); if (a <= 0) return;
   X.save(); X.globalAlpha = a; X.translate(x, y); X.rotate(rot);
   X.font = `${o.weight || 700} ${size}px ${o.font || KID}`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.direction = 'rtl';
-  if (o.stroke) { X.lineWidth = o.stroke; X.strokeStyle = o.strokeCol || C.ink; X.lineJoin = 'round'; X.strokeText(s, 0, 0) }
   X.fillStyle = col; X.fillText(s, 0, 0); X.restore();
 }
 // reveal an element between t0 and t0+d of local scene time
 let LT = 0;
-function at(t0, d = .45) { PROG = clamp((LT - t0) / d); FILLA = clamp((LT - t0 - d * .55) / .3); return LT >= t0 }
+function at(t0, d = .45) { t0 *= .6; d *= .55; PROG = clamp((LT - t0) / d); FILLA = clamp((LT - t0 - d * .55) / .3); return LT >= t0 }
 function pop(t0, d = .35) { const k = clamp((LT - t0) / d); return k <= 0 ? 0 : easeOutBack(k) }
 function withT(x, y, s, rot, fn) { X.save(); X.translate(x, y); X.rotate(rot || 0); X.scale(s, s); fn(); X.restore() }
 
@@ -256,12 +255,16 @@ function qmark(x, y, size, col = C.mag, eyes = false) {
     if (eyes) { const ex = -size * .08, ey = -size * .22; for (const dx of [-size * .09, size * .09]) { X.save(); X.fillStyle = C.white; X.beginPath(); X.arc(ex + dx, ey, size * .075, 0, 7); X.fill(); X.lineWidth = 6; X.strokeStyle = C.ink; X.stroke(); X.restore(); dot(ex + dx + Math.sin(T * 5) * size * .025, ey + size * .02, size * .032) } }
   });
 }
-function scissors(x, y, s, snip) {
-  withT(x, y, s, -.25, () => {
-    const a = .18 + snip * .35;
-    withT(0, 0, 1, a, () => { ln([[0, 0], [-230, -8]], { w: 12, prog: 1 }); shape(ell(70, 22, 44, 30, 16), C.mag, { w: 8, instant: true }) });
-    withT(0, 0, 1, -a, () => { ln([[0, 0], [-230, 8]], { w: 12, prog: 1 }); shape(ell(70, -22, 44, 30, 16), C.mag, { w: 8, instant: true }) });
-    dot(0, 0, 9, C.hi);
+function scissors(x, y, s, open, rot = 0) {
+  withT(x, y, s, rot, () => {
+    PROG = 1; FILLA = 1; const a = .04 + open * .3;
+    for (const sg of [1, -1]) withT(0, 0, 1, a * sg, () => {
+      shape([[12, -12 * sg], [-205, -2 * sg], [-200, 6 * sg], [-40, 14 * sg], [12, 12 * sg]], C.white, { w: 7, instant: true });
+      ln([[10, 4 * sg], [52, 26 * sg]], { w: 14 });
+      shape(ell(88, 34 * sg, 40, 29, 18), C.mag, { w: 7, instant: true });
+      shape(ell(88, 34 * sg, 20, 13, 14), C.yel, { w: 6, instant: true });
+    });
+    dot(0, 0, 11, C.ink); dot(0, 0, 4, C.white);
   });
 }
 function painting(x, y, s, rot) { withT(x, y, s, rot, () => { shape(rect(-120, -95, 240, 190), C.hi, { w: 10, instant: true }); shape(rect(-90, -66, 180, 132), C.white, { w: 7, solid: true, instant: true }); ln([[-70, 40], [-30, -30], [10, 20], [40, -40], [70, 30]], { col: C.mag, w: 10, prog: 1 }); dot(50, -40, 14, C.ink) }) }
@@ -288,31 +291,30 @@ function paper(bg = C.yel) {
 
 // ---------- babble letters flying out of the baby's mouth ----------
 const BAB = ['בָּ', 'גָּ', 'דָּ', 'אוּ', 'וָ', 'הַ', 'אֶ', 'מָ', 'בּוּ', '!'];
-function babble(mx, my, s = 1, dir = -Math.PI / 2, spread = 1.0) {
+function babble(mx, my, s = 1, dir = -Math.PI / 2, spread = 1.0, r0 = 0, sides = false) {
   for (const [a, b] of BABY) for (let t = a; t < b; t += .14) {
     const age = T - t; if (age < 0 || age > 1.4) continue; if (env(t) * 3.2 < .2) continue;
-    const r = mulberry(Math.floor(t * 100)); const ang = dir + (r() - .5) * spread, sp = 260 + r() * 160;
-    const x = mx + Math.cos(ang) * sp * age * s, y = my + Math.sin(ang) * sp * age * s - 60 * age * age;
-    X.save(); X.globalAlpha = clamp(1.4 - age); ktxt(BAB[Math.floor(r() * BAB.length)], x, y, (70 + r() * 40) * s * (.6 + easeOut(clamp(age * 4)) * .4), r() < .5 ? C.hi : C.mag, (r() - .5) * .8, { font: FR, weight: 900, stroke: 6 * s, instant: true }); X.restore();
+    const r = mulberry(Math.floor(t * 100)); const ang = (sides ? (r() < .5 ? -.5 : -Math.PI + .5) : dir) + (r() - .5) * spread, sp = 260 + r() * 160;
+    const x = mx + Math.cos(ang) * (r0 + sp * age) * s, y = my + Math.sin(ang) * (r0 + sp * age) * s - 60 * age * age;
+    X.save(); X.globalAlpha = clamp(1.4 - age); ktxt(BAB[Math.floor(r() * BAB.length)], x, y, (70 + r() * 40) * s * (.6 + easeOut(clamp(age * 4)) * .4), r() < .55 ? C.mag : C.ink, (r() - .5) * .8, { font: FR, weight: 900, instant: true }); X.restore();
   }
 }
 
 // ---------- scenes ----------
 const SCENES = [
   [0, 1.95, sBaby], [1.95, 3.62, sSister], [3.62, 5.92, sMarina], [5.92, 7.12, sKislev], [7.12, 8.85, sTomb],
-  [8.85, 10.75, sMap], [10.75, 11.9, sYesNo], [11.9, 15.2, sBabyTalk], [15.2, 17.5, sWhat], [17.5, 19.9, sCut],
+  [8.85, 10.75, sMap], [10.75, 11.9, sYesNo], [11.9, 13.35, sBabyTalk], [13.35, 15.2, sMash], [15.2, 17.5, sWhat], [17.5, 19.9, sCut],
   [19.9, 22.95, sFire], [22.95, DUR + 1, sEnd],
 ];
 function sBaby() {
   at(0, .6); baby(540, 860, 1.55, { mouth: 0, wave: true });
   if (at(.55, .4)) { const k = pop(.55); withT(540, 470, k, Math.sin(T * 4) * .1, () => { const p = []; for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, xx = 16 * Math.pow(Math.sin(a), 3), yy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); p.push([xx * 5, yy * 5]) } shape(p, C.mag, { w: 8 }) }) }
   at(.2, .5); kidSun(170, 420, 85);
-  if (at(.9, .5)) label('אח שלי', 880, 1110, 740, 1010, 100, C.ink, .08);
 }
 function sSister() {
   at(0, .5); sister(760, 900, 1.25, {});
   at(.15, .4); baby(250, 1080, .8, { mouth: 0 });
-  if (at(.6, .3)) { withT(560, 450, pop(.6), 0, () => { cloud(0, 0, .9); qmark(0, 10, 200, C.hi) }) }
+  if (at(.6, .3)) { withT(560, 510, pop(.6), 0, () => { cloud(0, 0, .9); qmark(0, 10, 200, C.mag) }) }
 }
 function sMarina() {
   at(0, .5); chair(270, 860, 1.1); table(540, 960, 1.0);
@@ -332,21 +334,24 @@ function sTomb() {
   if (LT > .9) qmark(880, 1110, 220, C.mag);
 }
 const MAPP = { m: [540, 470], c: [280, 960], t: [800, 960] };
-function mapIcons(lt0, lines = 1, droop = 0) {
+function mapIcons(lt0, lines = 1, droopAll = 0) {
   const { m, c, t } = MAPP;
   const pairs = [[m, c], [m, t], [c, t]];
   pairs.forEach(([a, b], i) => {
+    const droop = Array.isArray(droopAll) ? droopAll[i] : droopAll;
     if (droop <= 0) { at(lt0 + .3 + i * .15, .35); ln([a, b], { col: C.mag, w: 9, step: 20 }) }
     else { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; const L = Math.hypot(mx - a[0], my - a[1]); const e = easeOut(clamp(droop)) * 1;
       for (const [p, q] of [[a, [mx, my]], [b, [mx, my]]]) { const ang0 = Math.atan2(q[1] - p[1], q[0] - p[0]); let d = Math.PI / 2 - ang0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; const ang = ang0 + d * e; const L2 = L * (1 - .25 * e); PROG = 1; ln([p, [p[0] + Math.cos(ang) * L2, p[1] + Math.sin(ang) * L2]], { col: C.mag, w: 9, step: 20 }) } }
   });
-  at(lt0, .5); withT(m[0], m[1], 1, 0, () => marina(0, 0, .42));
-  at(lt0 + .1, .5); calendar(c[0], c[1], .42); hanukkiah(c[0], c[1] + 150, .3, 9);
-  at(lt0 + .2, .5); tomb(t[0], t[1] + 20, .4, false);
+  // each icon floats on its own rhythm (choreographed offsets, not all moving together)
+  const fl = ph => Math.sin(T * 2.4 + ph) * 7;
+  at(lt0, .5); withT(m[0], m[1] + fl(0), 1, 0, () => marina(0, 0, .42));
+  at(lt0 + .1, .5); withT(0, fl(2.1), 1, 0, () => { calendar(c[0], c[1], .42); hanukkiah(c[0], c[1] + 150, .3, 9) });
+  at(lt0 + .2, .5); withT(0, fl(4.2), 1, 0, () => tomb(t[0], t[1] + 20, .4, false));
 }
 function sMap() {
   mapIcons(0);
-  if (LT > .55) qmark(540, 790, 260 * pop(.55), C.hi, true);
+  if (LT > .55) qmark(540, 790, 260 * pop(.55), C.mag, true);
   if (T > 9.4) { at(.0, .01); baby(540, 1230, .55 * pop(9.4 - 8.85), {}); babble(620, 1220, .75, -.7, .9) }
 }
 function sYesNo() {
@@ -356,29 +361,43 @@ function sYesNo() {
   if (LT > .25) { PROG = 1; ktxt('או', 540, 640, 130, C.ink, .1, { instant: true }) }
 }
 function sBabyTalk() {
-  // the two of them together: he babbles, she listens, and in his head everything gets mixed up
-  at(-1, .01); sister(790, 1000, .95, { mouth: 0, point: -.2 });
-  baby(320, 1090, 1.0, { wave: true });
-  if (at(1.3, .4)) {
-    withT(430, 470, pop(1.3), 0, () => {
-      cloud(0, 0, 1.2);
-      PROG = 1; FILLA = 1;
-      withT(0, 40, 1, 0, () => { tomb(0, 0, .28, false); marina(0, -125, .21); hanukkiah(0, -170, .13, 9) });
-    });
-    for (let i = 0; i < 3; i++) withT(250 + i * 35, 860 - i * 55, 1, 0, () => { PROG = 1; FILLA = 1; shape(ell(0, 0, 14 + i * 5, 12 + i * 4, 12), C.white, { w: 6 }) });
-  }
-  babble(470, 1100, .95, -.45, .9);
+  at(0, .4); baby(540, 1000, 1.35, { wave: true });
+  babble(540, 1032, 1.05, 0, .8, 175, true);
+}
+function sMash() {
+  // close-up on his thought: Marina sitting on the dome, a hanukkiah for a crown
+  withT(565, 700, pop(0, .3), 0, () => { PROG = 1; FILLA = 1; cloud(0, 0, 1.9) });
+  withT(565, 760, .5, 0, () => {
+    PROG = 1; FILLA = 1;
+    if (LT > .05) withT(0, 120, pop(.05), 0, () => tomb(0, 0, 1, false));
+    if (LT > .3) withT(0, -350, pop(.3), 0, () => marina(0, 0, .5));
+    if (LT > .55) withT(0, -491, pop(.55), Math.sin(T * 6) * .08, () => hanukkiah(0, 0, .35, 9));
+  });
+  for (let i = 0; i < 3; i++) withT(250 + i * 60, 1110 - i * 60, pop(.1 + i * .08), 0, () => { PROG = 1; FILLA = 1; shape(ell(0, 0, 14 + i * 6, 12 + i * 5, 12), C.white, { w: 6 }) });
+  at(-1, .01); baby(170, 1250, .55, {}); babble(240, 1262, .6, -.7, .8);
 }
 function sWhat() {
   qmark(540, 760, 720 * pop(0, .4), C.mag, true);
   at(.6, .01); baby(770, 1210, .6 * pop(.5), {}); babble(690, 1210, .7, -2.4, .9);
 }
+const CUTS = [17.72, 17.98, 18.24];
 function sCut() {
-  const tc = 17.75 - 17.5, cutDone = 18.25 - 17.5;
-  const droop = LT > cutDone ? (LT - cutDone) / .6 : 0;
-  mapIcons(-1, 1, droop);
-  if (droop <= 0) qmark(540, 790, 260, C.hi, true); else if (droop < 2.5) withT(540, 790 + 900 * Math.pow(droop / 2.5, 2), 1, droop, () => qmark(0, 0, 260, C.hi, true));
-  if (LT > tc && LT < cutDone + .7) { const k = clamp((LT - tc) / (cutDone - tc)); scissors(lerp(1050, 140, easeInOut(k)), lerp(640, 800, k), 1, Math.abs(Math.sin(LT * 22))) }
+  const { m, c, t } = MAPP, pairs = [[m, c], [m, t], [c, t]];
+  const dro = CUTS.map(ct => T > ct ? (T - ct) / .45 : 0);
+  mapIcons(-1, 1, dro);
+  const qd = dro[2];
+  if (qd <= 0) qmark(540, 790, 260, C.mag, true); else if (qd < 2.5) withT(540, 790 + 900 * Math.pow(qd / 2.5, 2), 1, qd, () => qmark(0, 0, 260, C.mag, true));
+  // the scissors come in, snip each string across its middle, and leave
+  const G = [(m[0] + c[0] + t[0]) / 3, (m[1] + c[1] + t[1]) / 3];
+  const P = pairs.map(([a, b]) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; let dx = G[0] - mx, dy = G[1] - my; const L = Math.hypot(dx, dy); dx /= L; dy /= L; return { x: mx - dx * 115, y: my - dy * 115, rot: Math.atan2(dy, dx) + Math.PI } });
+  const K = [[17.5, { x: 1300, y: 560, rot: P[0].rot }], [CUTS[0] - .05, P[0]], [CUTS[0] + .05, P[0]], [CUTS[1] - .06, P[1]], [CUTS[1] + .05, P[1]], [CUTS[2] - .06, P[2]], [CUTS[2] + .08, P[2]], [CUTS[2] + .5, { x: -320, y: 1300, rot: P[2].rot }]];
+  if (T < K[K.length - 1][0]) {
+    let i = 0; while (i < K.length - 2 && T > K[i + 1][0]) i++;
+    const [t0, A] = K[i], [t1, B] = K[i + 1], k = easeInOut(clamp((T - t0) / (t1 - t0)));
+    let dr = B.rot - A.rot; while (dr > Math.PI) dr -= 2 * Math.PI; while (dr < -Math.PI) dr += 2 * Math.PI;
+    const open = clamp(Math.min(...CUTS.map(ct => Math.abs(T - ct))) / .1);
+    scissors(lerp(A.x, B.x, k), lerp(A.y, B.y, k), .78, open, A.rot + dr * k);
+  }
   if (T > 18.5) { PROG = 1; ktxt('...', 540, 1220, 200, C.ink, 0, { font: FR, weight: 900, instant: true }) }
 }
 function sFire() {
@@ -412,7 +431,6 @@ function sEnd() {
   withT(540, 1180, pop(.9), -.025, () => { PROG = 1; FILLA = 1; shape(rect(-300, -70, 600, 140), C.yel, { w: 8, solid: true, instant: true }); ktxt('פַּנּוּ דֶּרֶךְ...', 0, 4, 92, C.ink, 0, { font: FR, weight: 900, instant: true }) });
   withT(540, 1345, pop(1.2), 0, () => ktxt('הגשות ופרטים בלינק בביו', 0, 0, 60, C.ink, 0, { font: FR, weight: 700, instant: true }));
   withT(540, 1425, pop(1.35), 0, () => ktxt('@medorott', 0, 0, 56, C.ink, 0, { font: FR, weight: 700, instant: true }));
-  if (lt > 1.6) { PROG = 1; FILLA = 1; baby(150, 1350, .42 * pop(1.6), { wave: true, mouth: 0 }); sister(905, 1330, .42 * pop(1.75), { mouth: 0, point: -.6 }) }
 }
 
 // ---------- captions (word by word, as she speaks) ----------
@@ -464,6 +482,13 @@ function captions() {
   });
   X.restore();
 }
+function hook() {
+  if (T > 17.6) return; const k = easeOutBack(clamp(T / .25)), out = clamp((T - 17.45) / .15);
+  X.save(); X.translate(540, 318); X.rotate(-.025 + Math.sin(T * 2.2) * .01); X.scale(k * (1 - out), k * (1 - out));
+  X.font = `900 70px ${FR}`; X.direction = 'rtl'; const w = X.measureText('מה הקשר?').width + 70;
+  X.fillStyle = C.ink; X.beginPath(); X.roundRect(-w / 2, -50, w, 100, 22); X.fill();
+  X.fillStyle = C.yel; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('מה הקשר?', 0, 4); X.restore();
+}
 function topTag() { if (T > 22.5 || !IMG.logo) return; const lw = 330, lh = lw * 73.82 / 367.33; X.save(); X.globalAlpha = .92; X.drawImage(IMG.logo, 540 - lw / 2, 205 - lh / 2, lw, lh); X.restore() }
 
 // ---------- frame ----------
@@ -474,8 +499,11 @@ function render(t) {
   if (fn !== sEnd) {
     paper();
     // each scene is a fresh sketchbook page: a slightly different angle, popping in
-    const r = mulberry(si * 101 + 7), k = easeOutBack(clamp(LT / .28)), rot = (r() - .5) * .035;
-    X.save(); X.translate(540, 900); X.rotate(rot); X.scale(.9 + .1 * k, .9 + .1 * k); X.translate(-540, -900);
+    const r = mulberry(si * 101 + 7), k = easeOutBack(clamp(LT / .22)), rot = (r() - .5) * .035;
+    const push = .05 * LT / (SCENES[si][1] - SCENES[si][0]);
+    let punch = 0; for (const c of CAPS) for (const [, wt] of c.w) { const d = T - wt; if (d >= 0 && d < .22) punch = Math.max(punch, .03 * (1 - d / .22)) }
+    const sc = (.9 + .1 * k) * (1 + push + punch);
+    X.save(); X.translate(540, 900); X.rotate(rot); X.scale(sc, sc); X.translate(-540, -900);
     if (fn !== sEnd) fn();
     X.restore();
     topTag(); captions();
@@ -493,7 +521,7 @@ window.render = render;
 // grid cover (3:4 safe: everything important sits between y=240 and y=1680)
 window.renderCover = function () {
   T = 10.3; BOIL = 1; IDC = 0; PROG = 1; FILLA = 1; LT = 5; paper();
-  mapIcons(-5); qmark(540, 790, 260, C.hi, true);
+  mapIcons(-5); qmark(540, 790, 260, C.mag, true);
   withT(540, 1290, 1, -.02, () => { PROG = 1; FILLA = 1; shape(rect(-330, -95, 660, 190), C.hi, { w: 9, solid: true, instant: true }); ktxt('מה הקשר?', 0, 6, 130, C.ink, 0, { font: FR, weight: 900, instant: true }) });
   withT(540, 1490, 1, .015, () => ktxt('הַקּוֹל הַקּוֹרֵא פָּתוּחַ', 0, 0, 72, C.mag, 0, { font: FR, weight: 900, instant: true, stroke: 0 }));
   baby(180, 1180, .5, { mouth: 0, wave: true });
