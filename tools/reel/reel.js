@@ -175,13 +175,9 @@ function sister(x, y, s, o = {}) {
     const pa = o.point ?? 1; // pointing arm toward -x
     ln([[-86, 120], [-170, 90 - 30 * pa], [-250, 60 - 40 * pa]], { w: 9 }); ln([[-250, 60 - 40 * pa], [-282, 52 - 44 * pa]], { w: 7 });
     ln([[86, 120], [140, 220], [150, 290]], { w: 9 }); rake(150, 290, 1.5, 30);
-    // hair mass + loops
-    fillS(ell(0, -60, 150, 135), C.ink, { a: .9, w: 16, gap: 10, base: .7 });
+    // curly hair the way a child draws it: one dark shape with a wavy edge, framing the face
+    { const hp = []; for (let i = 0; i <= 60; i++) { const u = Math.PI * (.82 + 1.36 * i / 60), b = 1 + .1 * Math.abs(Math.sin(u * 7)); hp.push([Math.cos(u) * 132 * b, -46 + Math.sin(u) * 128 * b]) } hp.push([96, 70], [-96, 70]); shape(hp, C.ink, { w: 7 }) }
     shape(ell(0, -28, 92, 108), C.cream, { w: 8, base: 1, a: 1 });           // face
-    const loops = []; for (let i = 0; i <= 120; i++) { const u = Math.PI * (.92 + 1.16 * i / 120), k = i / 120 * Math.PI * 2 * 11; loops.push([Math.cos(u) * 138 + Math.cos(k) * 22, -55 + Math.sin(u) * 125 + Math.sin(k) * 22]) }
-    ln(loops, { w: 7 });
-    // white sunglasses pushed up on the curls (like in the video)
-    withT(0, -150, 1, -.08, () => { shape(ell(-48, 0, 44, 22, 18), C.white, { w: 7, solid: true }); shape(ell(48, 0, 44, 22, 18), C.white, { w: 7, solid: true }); ln([[-8, -4], [8, -4]], { w: 7 }) });
     ln(ell(-40, -74, 24, 10, 10, 0, Math.PI + .3, Math.PI * 2 - .3), { w: 7 }); ln(ell(40, -74, 24, 10, 10, 0, Math.PI + .3, Math.PI * 2 - .3), { w: 7 });   // relaxed brows
     eye(-40, -50, 11, .7); eye(40, -50, 11, .7); fillS(ell(-58, -6, 17, 10, 14), C.mag, { a: .45 }); fillS(ell(58, -6, 17, 10, 14), C.mag, { a: .45 });
     ln([[4, -38], [-10, 2], [8, 6]], { w: 6 });
