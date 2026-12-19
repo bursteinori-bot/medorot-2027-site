@@ -162,7 +162,7 @@ export const SUPPORT = {
 // `backers` here are only additions the team types in by hand (support that did not go through the site).
 export type Reward = { id: string; amount: number; title: string; desc: string; perks: string[] }
 export const CAMPAIGN = {
-  enabled: true,
+  enabled: false,
   goal: 30000 as number | null, // ₪; empty hides the progress bar
   raised: 0, // ₪ received outside the site (cash, transfer), added to the automatic count
   backers: 0, // supporters outside the site, added to the automatic count
