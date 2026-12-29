@@ -116,7 +116,7 @@ export function Band({ children }: { children?: ReactNode }) {
 export function NamePost({ step, title }: { step: number; title: string }) {
   return (
     <>
-      <div className="show-stage" style={{ zIndex: 2 }}><Headline lines={[{ text: title, center: true, x: 0, y: 7, size: 8.8, weight: 900 }]} /></div>
+      <div className="show-stage" style={{ zIndex: 2 }}><Headline lines={[{ text: title, center: true, x: 0, y: 7, size: 8.8, weight: 800 }]} /></div>
       <Band>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <motion.div initial={false} animate={{ width: u(step >= 2 ? 84 : 108) }} transition={{ duration: 0.9, ease: EASE }} style={{ aspectRatio: '2720 / 1060' }}><NameWord moved={step >= 1} /></motion.div>
@@ -156,10 +156,10 @@ export function Tour({ top, columns, beat }: { top: number; columns: string[][];
 export function Codes() {
   return (
     <div className="show-stage" style={{ zIndex: 10 }}>
-      {([['instagram', 'אינסטגרם', 28], ['site', 'האתר', 5]] as const).map(([id, label, x], i) => (
-        <motion.figure key={id} className="absolute m-0 bg-[#fefaee] text-center" style={{ left: u(x), top: u(8), width: u(21), border: 'var(--rule) solid #0a0a0a', padding: u(1.8) }} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.7 + i * 0.15, ease: EASE } }} exit={{ opacity: 0, transition: { duration: 0.3 } }}>
+      {([['instagram', 'אינסטגרם', 42], ['site', 'האתר', 7]] as const).map(([id, label, x], i) => (
+        <motion.figure key={id} className="absolute m-0 bg-[#fefaee] text-center" style={{ left: u(x), top: u(6), width: u(32), border: 'var(--rule) solid #0a0a0a', padding: u(1.8) }} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.7 + i * 0.15, ease: EASE } }} exit={{ opacity: 0, transition: { duration: 0.3 } }}>
           <svg viewBox={`0 0 ${QR[id].size} ${QR[id].size}`} role="img" aria-label={`ברקוד: ${label}, ${QR[id].url}`} shapeRendering="crispEdges" className="block w-full"><path d={QR[id].path} fill={INK} /></svg>
-          <figcaption style={{ fontSize: u(3.4), fontWeight: 500, lineHeight: 1, marginTop: u(1.4) }}>{label}</figcaption>
+          <figcaption style={{ fontSize: u(3.6), fontWeight: 500, lineHeight: 1, marginTop: u(1.4) }}>{label}</figcaption>
         </motion.figure>
       ))}
     </div>

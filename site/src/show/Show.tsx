@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PART_IDS, PARTS, partSrc } from '../sculpture/parts'
+import { Logo } from '../shared/Logo'
 import { DECK, PRELOAD, SPACES, type Scene } from './deck'
 import { OUTLINES } from './outlines'
 import { Presenter } from './Presenter'
@@ -82,7 +83,7 @@ export default function Show() {
   return presenter ? <Presenter {...deck} /> : <Stage {...deck} />
 }
 
-const SPRING = { type: 'spring', stiffness: 70, damping: 14, mass: 0.9 } as const // the site's sculpture spring
+const SPRING = { type: 'spring', stiffness: 46, damping: 14, mass: 0.9 } as const // the parts glide into place, without a bounce
 const YELLOW = '#fee801'
 const BEAT_MS = 5200 // while someone talks, the sculpture changes shape by itself now and then
 
@@ -91,31 +92,34 @@ function Stage({ at, next, prev }: { at: At; next: () => void; prev: () => void 
   const slide = DECK[i]
   const reduce = useReducedMotion()
   const [black, setBlack] = useState(false)
-  const [beat, setBeat] = useState(0)
+  // counted per slide, so a slide never opens on the previous one's beat
+  const [count, setCount] = useState({ i, n: 0 })
+  const beat = count.i === i ? count.n : 0
+  const tick = useCallback(() => setCount((c) => ({ i, n: c.i === i ? c.n + 1 : 1 })), [i])
   const idle = useIdle()
   const f = useFrame()
 
   useEffect(() => PRELOAD.forEach((src) => { new Image().src = src }), [])
   useEffect(() => setBlack(false), [at])
   useEffect(() => {
-    setBeat(0)
+    setCount({ i, n: 0 })
     if (reduce) return
-    const t = setInterval(() => setBeat((n) => n + 1), BEAT_MS)
+    const t = setInterval(tick, slide.beatMs ?? BEAT_MS)
     return () => clearInterval(t)
-  }, [i, reduce])
+  }, [slide.beatMs, i, reduce, tick])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
       if (e.code === 'KeyF') void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {})
       else if (e.code === 'KeyP') window.open(`${window.location.pathname}?presenter${window.location.hash}`, 'medorot-presenter', 'width=1000,height=720')
       else if (e.code === 'KeyB' || e.code === 'Period') setBlack((b) => !b)
-      else if (e.code === 'KeyS') setBeat((n) => n + 1)
+      else if (e.code === 'KeyS') tick()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [tick])
 
-  const { pose, lines, box, photos = [] } = slide.scene(reduce ? (slide.still ?? beat) : beat)
+  const { pose, lines, box, under, photos = [] } = slide.scene(reduce ? (slide.still ?? beat) : beat)
   const rect = ([x, y, w, h]: Rect) => ({ left: u(x), top: u(y), width: u(w), height: u(h) })
   // the parts move in percent of the stage, which springs can animate
   const pct = ([x, y, w, h]: Rect) => ({ left: `${x / 1.6}%`, top: `${y / 0.9}%`, width: `${w / 1.6}%`, height: `${h / 0.9}%` })
@@ -127,7 +131,7 @@ function Stage({ at, next, prev }: { at: At; next: () => void; prev: () => void 
       {/* the sculpture's box from the site; it changes size and color from slide to slide */}
       <motion.div aria-hidden className="absolute" initial={false} animate={{ ...boxRect(box, f), backgroundColor: box?.color ?? YELLOW }} transition={reduce ? { duration: 0 } : { duration: 0.95, ease: [0.4, 0, 0.2, 1] }} style={{ zIndex: 1, boxShadow: box ? '0 0 0 var(--rule) #0a0a0a' : 'none' }} />
 
-      <AnimatePresence>{slide.id === 'tour' && <Tour key="tour" top={43} columns={SPACES} beat={beat} />}</AnimatePresence>
+      <AnimatePresence>{slide.id === 'tour' && <Tour key="tour" top={44} columns={SPACES} beat={beat} />}</AnimatePresence>
 
       <div className="show-stage">
         <AnimatePresence>
@@ -151,12 +155,14 @@ function Stage({ at, next, prev }: { at: At; next: () => void; prev: () => void 
         )}
       </AnimatePresence>
 
-      <div aria-hidden className="show-stage pointer-events-none" style={{ zIndex: 20 }}>
+      <div aria-hidden className="show-stage pointer-events-none" style={{ zIndex: under ? 1 : 20 }}>
           {PART_IDS.map((id, n) => {
             const on = pose[id]
             const a = (n / PART_IDS.length) * Math.PI * 2 + 0.6
             const t = on ?? { x: 72 + Math.cos(a) * 100, y: 37 + Math.sin(a) * 60, w: 16, rot: (n % 2 ? 1 : -1) * 70, z: 0, line: false }
-            const sway = slide.dance ? { y: ['0%', '-7%', '0%'], rotate: [0, n % 2 ? 5 : -5, 0] } : { y: ['0%', '-2.5%', '0%'], rotate: [0, n % 2 ? 1.2 : -1.2, 0] }
+            const side = n % 2 ? 1 : -1
+            const sway = slide.move === 'dance' ? { y: ['0%', '-7%', '0%'], rotate: [0, 5 * side, 0] } : slide.move === 'groove' ? { y: ['0%', '-2.5%', '0%', '-2.5%', '0%'], rotate: [0, 3.5 * side, 0, -3.5 * side, 0] } : { y: ['0%', '-2.5%', '0%'], rotate: [0, 1.2 * side, 0] }
+            const fade = t.line ? 'none' : slide.id === 'missing' ? 'opacity 6s ease-in-out, scale 6s ease-in-out' : 'opacity 0.5s'
             return (
               <motion.div
                 key={id}
@@ -167,13 +173,13 @@ function Stage({ at, next, prev }: { at: At; next: () => void; prev: () => void 
                 transition={reduce ? { duration: 0 } : { ...SPRING, delay: t.z * 0.07, opacity: { duration: 0.4 } }}
               >
                 <motion.div
-                  key={String(!!slide.dance)}
+                  key={slide.move ?? 'breathe'}
                   animate={reduce ? { y: 0, rotate: 0 } : sway}
-                  transition={slide.dance ? { duration: 0.95 + (n % 3) * 0.12, repeat: Infinity, ease: 'easeInOut', delay: 0.9 + n * 0.05 } : { duration: 5 + (n % 4), repeat: Infinity, ease: 'easeInOut', delay: n * 0.4 }}
+                  transition={slide.move === 'dance' ? { duration: 0.95 + (n % 3) * 0.12, repeat: Infinity, ease: 'easeInOut', delay: 0.9 + n * 0.05 } : slide.move === 'groove' ? { duration: 2.4, repeat: Infinity, ease: 'easeInOut' } : { duration: 5 + (n % 4), repeat: Infinity, ease: 'easeInOut', delay: n * 0.4 }}
                 >
-                  <img src={partSrc(id)} alt="" draggable={false} className="block w-full h-auto" style={{ opacity: t.line ? 0 : 1, scale: t.line ? '0.96' : '1', transition: 'opacity 2.4s ease-in-out, scale 2.4s ease-in-out' }} />
+                  <img src={partSrc(id)} alt="" draggable={false} className="block w-full h-auto" style={{ opacity: t.line ? 0 : 1, scale: t.line ? '0.96' : '1', transition: fade }} />
                   {OUTLINES[id] && (
-                    <svg viewBox={`0 0 ${PARTS[id].w} ${PARTS[id].h}`} className="absolute inset-0 w-full h-full overflow-visible" style={{ opacity: t.line ? 1 : 0, transition: 'opacity 2.4s ease-in-out' }}>
+                    <svg viewBox={`0 0 ${PARTS[id].w} ${PARTS[id].h}`} className="absolute inset-0 w-full h-full overflow-visible" style={{ opacity: t.line ? 1 : 0, transition: fade }}>
                       <path d={OUTLINES[id]} fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" style={{ strokeWidth: 'calc(0.26 * var(--u))', strokeDasharray: 'calc(0.9 * var(--u)) calc(0.75 * var(--u))' }} />
                     </svg>
                   )}
@@ -181,6 +187,10 @@ function Stage({ at, next, prev }: { at: At; next: () => void; prev: () => void 
               </motion.div>
             )
           })}
+      </div>
+      {/* the logo sits at the top right; on the name slide the corner holds the post's stripes, so it moves to the free strip below */}
+      <div className="show-stage pointer-events-none" style={{ zIndex: 15 }}>
+        <motion.div className="absolute" initial={false} animate={slide.id === 'name' ? { left: '43%', top: '90.5%' } : { left: '82.5%', top: '6.5%' }} transition={reduce ? { duration: 0 } : { duration: 0.95, ease: [0.4, 0, 0.2, 1] }} style={{ width: '12.5%' }}><Logo /></motion.div>
       </div>
       {i === 0 && <p className="show-hint absolute m-0 z-30" style={{ insetInlineStart: u(8), bottom: u(2.6), fontSize: `max(12px, ${u(1.6)})` }}>חץ שמאלה: קדימה · F: מסך מלא · P: מסך מציג</p>}
       {black && <div className="absolute inset-0 z-50 bg-[#0a0a0a]" />}
