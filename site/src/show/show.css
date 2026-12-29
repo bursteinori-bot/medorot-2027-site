@@ -50,16 +50,7 @@
   inset: 0;
   color: #0a0a0a;
 }
-/* the shortcuts are for whoever holds the mouse, not for the audience */
-.show-hint {
-  transition: opacity 0.4s;
-}
-.show.idle .show-hint {
-  opacity: 0;
-}
-.show.idle .show-hint {
-  pointer-events: none;
-}
+/* the presenter-window dialog */
 .show-btn {
   padding: 0.5em 0.9em;
   border: 2px solid #0a0a0a;

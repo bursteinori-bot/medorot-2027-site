@@ -13,6 +13,7 @@ import { Codes, EASE, Headline, NamePost, Tour, u } from './ui'
 // /show?presenter is the second window with notes and the clock; the two stay together over a BroadcastChannel.
 export type At = { i: number; step: number }
 export const CHANNEL = 'medorot-show'
+const HELLO = 'medorot-show-hello' // another window of the talk has loaded
 const stepsOf = (i: number) => DECK[i].steps ?? 0
 const clampAt = (i: number, step: number): At => {
   const n = Math.min(DECK.length - 1, Math.max(0, Number.isFinite(i) ? i : 0))
@@ -42,7 +43,10 @@ function useDeck() {
     channel.current = c
     c.onmessage = (e) => {
       if (e.data?.at) apply(clampAt(e.data.at.i, e.data.at.step), false)
-      else if (e.data?.hello) c.postMessage({ at: current.current })
+      else if (e.data?.hello) {
+        c.postMessage({ at: current.current })
+        window.dispatchEvent(new Event(HELLO))
+      }
     }
     c.postMessage({ hello: true })
     const onHash = () => apply(fromHash())
@@ -95,15 +99,30 @@ function Stage({ at, next, prev, present }: { at: At; next: () => void; prev: ()
   const slide = DECK[i]
   const reduce = useReducedMotion()
   const [black, setBlack] = useState(false)
-  // the presenter's window; when the browser refuses to open one, a small dialog offers two other ways
+  // the presenter's window; if it does not report back that it has loaded, a small dialog offers two other ways
   const [refused, setRefused] = useState(false)
+  const waiting = useRef(0)
+  useEffect(() => {
+    const on = () => {
+      window.clearTimeout(waiting.current)
+      setRefused(false)
+    }
+    window.addEventListener(HELLO, on)
+    return () => {
+      window.removeEventListener(HELLO, on)
+      window.clearTimeout(waiting.current)
+    }
+  }, [])
   const openPresenter = useCallback(() => {
     // a full screen would hide the new window
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
     let w: Window | null = null
     try { w = window.open(presenterUrl(), 'medorot-presenter', 'width=1000,height=720') } catch { /* refused */ }
-    w?.focus()
-    setRefused(!w)
+    window.clearTimeout(waiting.current)
+    if (w) {
+      try { w.focus() } catch { /* a window we may not touch */ }
+      waiting.current = window.setTimeout(() => setRefused(true), 2500)
+    } else setRefused(true)
   }, [])
   // counted per slide, so a slide never opens on the previous one's beat
   const [count, setCount] = useState({ i, n: 0 })
@@ -210,15 +229,10 @@ function Stage({ at, next, prev, present }: { at: At; next: () => void; prev: ()
       <div className="show-stage pointer-events-none" style={{ zIndex: 15 }}>
         <motion.div className="absolute" initial={false} animate={slide.id === 'name' ? { left: '43%', top: '90.5%' } : { left: '82.5%', top: '6.5%' }} transition={reduce ? { duration: 0 } : { duration: 0.95, ease: [0.4, 0, 0.2, 1] }} style={{ width: '12.5%' }}><Logo /></motion.div>
       </div>
-      {/* for whoever holds the mouse: seen only while it moves */}
-      <div className="show-hint absolute z-30 flex" style={{ insetInlineStart: u(8), bottom: u(2.6), gap: u(1.2) }} onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="show-btn" onClick={openPresenter}>מסך מציג (P)</button>
-        <button type="button" className="show-btn" onClick={toggleFull}>מסך מלא (F)</button>
-      </div>
       {refused && (
         <div role="dialog" aria-label="מסך מציג" className="absolute inset-0 z-40 flex items-center justify-center bg-[#0a0a0a]/60" onClick={(e) => { e.stopPropagation(); setRefused(false) }}>
           <div className="bg-[#fefaee] p-8 max-w-[30rem] text-xl font-normal flex flex-col gap-4" onClick={(e) => e.stopPropagation()}>
-            <p className="m-0 font-bold text-2xl">הדפדפן חסם את החלון של מסך המציג</p>
+            <p className="m-0 font-bold text-2xl">החלון של מסך המציג לא נפתח</p>
             <a className="show-btn text-center" href={presenterUrl()} target="_blank" rel="opener" onClick={() => setRefused(false)}>לפתוח בלשונית חדשה</a>
             <button type="button" className="show-btn" onClick={present}>להציג את ההערות במסך הזה</button>
             <button type="button" className="show-btn" onClick={() => setRefused(false)}>לסגור</button>
@@ -251,7 +265,7 @@ function useFrame(): Frame {
   return f
 }
 
-/** the mouse pointer and its two buttons show only while it moves */
+/** the mouse pointer shows only while it moves */
 function useIdle() {
   const [idle, setIdle] = useState(true)
   useEffect(() => {
