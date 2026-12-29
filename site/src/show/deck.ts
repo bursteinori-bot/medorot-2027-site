@@ -1,9 +1,10 @@
 // The 15-minute talk. On screen there are only headlines, the sculpture and photographs; everything else is said out
 // loud. The look is the site's: the sculpture's box behind a black rule, a light lead-in and one heavy line. The text
 // always stays on the yellow side of the rule.
-// `seconds` add up to 15:00; `steps` are the extra clicks inside a slide; `notes` show only in the presenter window.
+// `seconds` add up to 15:00; `steps` are the extra clicks inside a slide; what to say is in notes.ts.
 import { asset } from '../content'
 import { creature, group, part, type Pose, type Rect } from './poses'
+import type { SlideId } from './notes'
 import type { Line } from './ui'
 
 const YELLOW = '#fee801'
@@ -21,7 +22,7 @@ export type Scene = {
 }
 
 export type Slide = {
-  id: 'open' | 'who' | 'shapes' | 'name' | 'tour' | 'community' | 'missing' | 'end'
+  id: SlideId
   title: string
   seconds: number
   steps?: number
@@ -33,7 +34,6 @@ export type Slide = {
   still?: number
   /** how the sculpture moves while it waits: `groove` sways to a beat, `dance` jumps; otherwise it only breathes */
   move?: 'groove' | 'dance'
-  notes: string[]
 }
 
 const show = (f: string) => asset(`show/${f}`)
@@ -64,7 +64,6 @@ export const DECK: Slide[] = [
     title: 'במאי קורה איזה פסטיבל',
     seconds: 45,
     scene: (b) => ({ box: { right: RULE, color: MAGENTA }, lines: column('במאי קורה', 'איזה', 'פסטיבל'), pose: creature(pick(['yellow', 'bird-watcher', 'reader'], b), [6.5, 10, 48, 68]) }),
-    notes: ['מחכים רגע עם הכותרת. לא ממהרים.', 'משפט אחד: פסטיבל לאמנות יהודית עכשווית, בל״ג בעומר, במאי 2027, בבית כנסת בבקעה.'],
   },
   {
     id: 'who',
@@ -76,7 +75,6 @@ export const DECK: Slide[] = [
       photos: [{ src: TOHAR, box: [31.6, 6, 26.4, 47] }, { src: NAVE, box: [3, 6, 26.4, 47] }],
       pose: group({ pink: [14, 55, 33, 32] }),
     }),
-    notes: ['הכרנו כשותפים לדירה בנחלאות. מהמטבח המשותף יצא פסטיבל.', 'טהר: אמנות רב תחומית בבצלאל, רכזת הקהילה בכל הנשמה.', 'נוה: רקדן, שחקן ויוצר, רוקד בקולבן דאנס.', 'יצרנו יחד את ״ג׳ארה של כוכבים״.', 'לסיים ב: אז מה רקדן ואמנית עושים בבית כנסת?', 'קרדיט לתמונה מבית הכנסת: @hadassa.chava.'],
   },
   {
     id: 'shapes',
@@ -90,7 +88,6 @@ export const DECK: Slide[] = [
       lines: column('ליהדות אין', 'צורה אחת', 'נכונה'),
       pose: creature(pick(['two-heads', 'bird-watcher', 'antler-dancer', 'crowned-wings', 'reader', 'yellow', 'cream', 'pink'], b), [3.5, 9, 54, 72]),
     }),
-    notes: ['הפסל מתחלף לבד כל כמה שניות. מקש S מחליף אותו מתי שרוצים.', 'לשאול את הקהל: אמנות ויהדות, זה לא מתנגש? הרבה פעמים נראה שהן רחוקות זו מזו.', 'נקודות מבט נשיות, קוויריות ופמיניסטיות.', 'המסורת היא ארכיון חי: כל דור בוחר, מפרש ויוצר מחדש. אנחנו פותחים את היהדות לאלפי פנים וצורות.'],
   },
   {
     id: 'name',
@@ -98,7 +95,6 @@ export const DECK: Slide[] = [
     seconds: 75,
     steps: 2,
     scene: () => ({ lines: [], pose: {} }),
-    notes: ['כל הזמן כותבים לנו שיש טעות בניקוד. אין.', 'קליק: הנקודה של השורוק מטפסת ונהיית חולם.', 'קליק: מדורות ועוד דורות.', 'בעל פה: האש כסמל לבעירה הפנימית של היוצר.ת, והמפגש בין דורות של אמנים, יוצרים וחברי קהילה.'],
   },
   {
     id: 'tour',
@@ -107,14 +103,12 @@ export const DECK: Slide[] = [
     beatMs: 2200,
     // shy: only the bird's head came, and it stands on the photographs
     scene: () => ({ box: { top: 44, color: YELLOW }, under: true, lines: wide('קצת מתביישות', 'אבל עשינו לכם.ן סיור', 14.5), pose: part('cream_part2', 22, 27.5, 30, 0) }),
-    notes: ['התמונות בכל טור מתחלפות לבד.', 'מימין, חלל בית הכנסת המרכזי: פרפורמנס, מחול ותיאטרון.', 'באמצע, הגלריות: ציור, הדפס, פיסול, צילום ווידאו.', 'משמאל, פטיו הכניסה והטריבונות: מיצגים, והמפגש בין אמנים, קהילה וקהל.'],
   },
   {
     id: 'community',
     title: 'ומה יוצא מזה לקהילה?',
     seconds: 120,
     scene: () => ({ box: { right: RULE, color: MAGENTA }, lines: column('ומה יוצא מזה', 'לקהילה?'), pose: group({ cream: [3, 3, 31, 39], pink: [28, 25, 30, 34], yellow: [5, 46, 30, 42] }) }),
-    notes: ['ותיקה וצעיר עומדים מול אותה עבודה ומתחילים לדבר.', 'באים לראות חברה מופיעה, ומכירים קהילה.', 'היכרויות שנמשכות גם אחרי ל״ג בעומר.'],
   },
   {
     id: 'missing',
@@ -128,7 +122,6 @@ export const DECK: Slide[] = [
     },
     beatMs: 8000,
     still: 4,
-    notes: ['הפסל מתחיל כקו מתאר ונבנה לבד, לאט, תוך כחצי דקה. בסוף התיבה נדלקת.', 'מה חסר: שכר הוגן לאמניות ולאמנים, הפקה והצגה של העבודות, ושותפים שרוצים לקחת חלק.', 'מי כבר איתנו: קהילת כל הנשמה, JCU ועמותת בר־קיימא.'],
   },
   {
     id: 'end',
@@ -136,7 +129,6 @@ export const DECK: Slide[] = [
     seconds: 105,
     scene: () => ({ box: { top: 54, color: MAGENTA }, lines: wide('ומה איתכן', 'בנותתת???', 15), pose: group({ pink: [8, 48, 43, 40], cream: [62, 47, 36, 41], yellow: [114, 47, 34, 41] }) }),
     move: 'dance',
-    notes: ['משאירים את השקף הזה פתוח לשאלות. שני הברקודים: האינסטגרם והאתר.', 'שלוש בקשות: להעביר את הקול הקורא באופן אישי, לחבר אותנו למי שצריך, ולבוא במאי.'],
   },
 ]
 

@@ -73,6 +73,7 @@ export default function Show() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return // typing in the notes
       if (e.target instanceof HTMLButtonElement && (e.code === 'Space' || e.code === 'Enter')) return
       if (['ArrowLeft', 'ArrowDown', 'Space', 'Enter', 'PageDown'].includes(e.code)) next()
       else if (['ArrowRight', 'ArrowUp', 'Backspace', 'PageUp'].includes(e.code)) prev()

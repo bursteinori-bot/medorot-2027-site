@@ -95,6 +95,7 @@ const media = new Map<string, { type: string; data: Buffer }>()
 export function mockApi(): Plugin {
   const submissions = new Map<string, App>()
   let signedIn = true
+  let showNotes: Record<string, string[]> | null = null
   return {
     name: 'medorot-mock-api',
     configureServer(server) {
@@ -202,6 +203,14 @@ export function mockApi(): Plugin {
         if (!signedIn) return fail(res, 401, 'צריך להתחבר.', 'signInRequired')
         const find = (id: unknown) => apps.find((a) => a.id === id)
         switch (`${post ? 'POST' : 'GET'} ${route}`) {
+          case 'GET show-notes':
+            return send(res, 200, { notes: showNotes })
+          case 'POST show-notes-save': {
+            const clash = Object.entries(body.base as Record<string, string[]>).some(([k, v]) => showNotes?.[k] && JSON.stringify(showNotes[k]) !== JSON.stringify(v))
+            if (clash) return fail(res, 409, 'מישהו אחר שינה בינתיים את אותו שקף.', 'showNotesConflict')
+            showNotes = { ...showNotes, ...body.notes }
+            return send(res, 200, { notes: showNotes })
+          }
           case 'GET me':
             return send(res, 200, ME)
           case 'POST logout':

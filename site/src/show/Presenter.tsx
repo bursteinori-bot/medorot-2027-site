@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { DECK, mmss, TOTAL } from './deck'
+import { NotesPanel } from './NotesPanel'
 import { nextOf, type At } from './Show'
 
 // The presenters' own window: notes, what comes next, and a clock that says whether the talk is on time.
@@ -57,9 +58,7 @@ export function Presenter({ at, next, prev, go, back }: { back: () => void; at: 
       <section className="flex-1">
         <p className="text-lg opacity-80 tabular-nums">שקף {at.i + 1} מתוך {DECK.length} · {mmss(slide.seconds)}{steps ? ` · קליק ${at.step} מתוך ${steps}` : ''}</p>
         <h1 className="text-4xl md:text-5xl font-black leading-tight mt-1 text-[#fee801]">{slide.title}</h1>
-        <ul className="mt-5 space-y-3 text-2xl leading-snug max-w-[48ch] list-none p-0">
-          {slide.notes.map((n) => <li key={n} className="ps-4 border-s-4 border-[#e13d96]">{n}</li>)}
-        </ul>
+        <NotesPanel slide={slide.id} btn={btn} />
       </section>
       <p className="text-xl">הבא בתור: <b>{upcoming}</b></p>
       <nav className="flex flex-wrap gap-2" aria-label="שקפים">

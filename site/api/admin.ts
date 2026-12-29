@@ -4,6 +4,7 @@
 import { z } from 'zod'
 import { SEED } from '../src/content.js'
 import { uiOverridesSchema } from '../src/shared/uiOverrides.js'
+import { SLIDE_IDS } from '../src/show/notes.js'
 import { type Admin, type Role, canPublish, currentAdmin, endSession, hasRole, hashPassword, newToken, startSession, verifyPassword } from './_lib/auth.js'
 import { icreditToken, verifyPending } from './_lib/donations.js'
 import { fail, ipHash, isUuid, json, sql } from './_lib/server.js'
@@ -293,6 +294,38 @@ const contentPreview = need(['admin', 'editor', 'reviewer'], async ({ url }) => 
   return r ? json({ content: r.content }) : fail(404, 'הגרסה לא נמצאה.', undefined, { code: 'versionNotFound' })
 })
 
+// ───────────── the live talk's notes (read and edited in the presenter window, /show?presenter) ─────────────
+const missingTable = (e: unknown) => (e as { code?: string })?.code === '42P01'
+const showNotes = need(['admin', 'editor', 'reviewer'], async () => {
+  try {
+    const [r] = await sql()`select notes from show_notes where id = 1`
+    return json({ notes: r?.notes ?? null })
+  } catch (e) {
+    if (missingTable(e)) return json({ notes: null }) // nothing saved yet
+    throw e
+  }
+})
+// only the slides that were changed are sent, each with the text it was edited from (`base`): two people can edit
+// different slides at once, and a change to the same slide is never lost silently
+const slideNotes = z.record(z.enum(SLIDE_IDS as [string, ...string[]]), z.array(z.string().trim().min(1).max(1000)).max(40))
+const showNotesSave = need(['admin', 'editor'], async ({ admin, body }) => {
+  const d = parse(z.object({ notes: slideNotes, base: slideNotes }), body)
+  if (!d) return fail(400, 'הטקסט ארוך מדי: עד 40 נקודות לשקף, ועד 1,000 תווים לנקודה.', undefined, { code: 'showNotesInvalid' })
+  const db = sql()
+  const save = () => db`insert into show_notes (id, notes, updated_by) values (1, ${JSON.stringify(d.notes)}::jsonb, ${admin.id})
+    on conflict (id) do update set notes = show_notes.notes || excluded.notes, updated_at = now(), updated_by = excluded.updated_by
+    where not exists (select 1 from jsonb_each(${JSON.stringify(d.base)}::jsonb) b where coalesce(show_notes.notes -> b.key, b.value) <> b.value)
+    returning notes`
+  const rows = await save().catch(async (e) => {
+    if (!missingTable(e)) throw e
+    // the same table as db/migrations/004_show_notes.sql
+    await db`create table if not exists show_notes (id int primary key default 1 check (id = 1), notes jsonb not null, updated_at timestamptz not null default now(), updated_by uuid references admin_users (id) on delete set null)`
+    return save()
+  })
+  if (!rows[0]) return fail(409, 'מישהו אחר שינה בינתיים את אותו שקף.', undefined, { code: 'showNotesConflict' })
+  return json({ notes: rows[0].notes })
+})
+
 // images for the site: raw body, ≤ 4MB, served publicly by /api/media?id=
 const MEDIA_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const mediaUpload = need(['admin', 'editor'], async ({ admin, req, url }) => {
@@ -354,8 +387,8 @@ const donations: Handler = need(['admin', 'editor'], async () => {
   }
 })
 
-const GET_ROUTES: Record<string, Handler> = { me, analytics, donations, stats, applications: list, application: detail, file, export: exportCsv, content: contentState, preview: contentPreview, users }
-const POST_ROUTES: Record<string, Handler> = { logout, 'change-password': changePassword, status: setStatus, note: addNote, correction: addCorrection, 'content-save': contentSave, 'content-publish': contentPublish, 'content-restore': contentRestore, media: mediaUpload, invite, 'user-update': updateUser, 'user-remove': removeUser }
+const GET_ROUTES: Record<string, Handler> = { me, analytics, donations, stats, applications: list, application: detail, file, export: exportCsv, content: contentState, preview: contentPreview, 'show-notes': showNotes, users }
+const POST_ROUTES: Record<string, Handler> = { logout, 'change-password': changePassword, status: setStatus, note: addNote, correction: addCorrection, 'content-save': contentSave, 'content-publish': contentPublish, 'content-restore': contentRestore, 'show-notes-save': showNotesSave, media: mediaUpload, invite, 'user-update': updateUser, 'user-remove': removeUser }
 
 async function route(req: Request, method: 'GET' | 'POST') {
   const url = new URL(req.url)

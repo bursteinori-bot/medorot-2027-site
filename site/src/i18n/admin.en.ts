@@ -463,6 +463,8 @@ export const adminEn: AdminDict = {
     network: 'Can’t reach the server. Check your internet connection and try again.',
     codes: {
       forbidden: 'You don’t have permission to do this.',
+      showNotesInvalid: 'The text is too long: up to 40 points per slide and 1,000 characters per point.',
+      showNotesConflict: 'Someone else changed the same slide in the meantime.',
       passwordTooShort: 'The password must be at least 10 characters long.',
       teamPasswordSet: 'The team password has already been set. Sign in with it.',
       passwordMissing: 'Enter the password.',
