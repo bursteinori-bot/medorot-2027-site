@@ -10,12 +10,12 @@ import { withUi } from './ui'
 //   - an explicit ?lang=en / ?lang=he in the URL always wins (shared links, back/forward)
 //   - otherwise the last choice made in this browser, otherwise Hebrew
 //   - while English is on, the URL carries ?lang=en so the address can be shared; Hebrew keeps clean URLs
-// The design-concept prototypes (/concepts, /c/...) are Hebrew-only reference pages and always stay Hebrew.
+// The design-concept prototypes (/concepts, /c/...) and the live talk (/show) are Hebrew-only pages and always stay Hebrew.
 export type Lang = 'he' | 'en'
 export const DICTS: Record<Lang, Dict> = { he, en }
 export const LANG_KEY = 'medorot-lang'
 
-const hebrewOnly = (pathname: string) => /^\/(concepts|c)(\/|$)/.test(pathname)
+const hebrewOnly = (pathname: string) => /^\/(concepts|c|show)(\/|$)/.test(pathname)
 
 function stored(): Lang | null {
   try {

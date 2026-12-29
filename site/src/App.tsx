@@ -8,6 +8,8 @@ import Site from './site/Site'
 // the five design concepts stay available for reference at /concepts (not linked from the site)
 const Gallery = lazy(() => import('./Gallery'))
 const AdminApp = lazy(() => import('./admin/AdminApp'))
+// the live 15-minute talk about the festival (not linked from the site)
+const Show = lazy(() => import('./show/Show'))
 const CONCEPT_PAGES = {
   1: lazy(() => import('./concepts/c1/Lab')),
   2: lazy(() => import('./concepts/c2/Journal')),
@@ -40,6 +42,7 @@ export default function App() {
       <Suspense fallback={<div className="min-h-dvh bg-[#fee801]" />}>
         <Routes>
           <Route path="/admin/*" element={<AdminApp />} />
+          <Route path="/show" element={<Show />} />
           <Route path="/concepts" element={<Gallery />} />
           <Route path="/c/:concept/:section?" element={<Concept />} />
           <Route path="/privacy" element={<ContentProvider><Site page="privacy" /></ContentProvider>} />

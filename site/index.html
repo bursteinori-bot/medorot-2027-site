@@ -30,7 +30,7 @@
         var q = new URLSearchParams(location.search).get('lang'), s = null
         try { s = localStorage.getItem('medorot-lang') } catch (e) {}
         var l = q === 'en' || q === 'he' ? q : s
-        if (l === 'en' && !/^\/(concepts|c)(\/|$)/.test(location.pathname)) {
+        if (l === 'en' && !/^\/(concepts|c|show)(\/|$)/.test(location.pathname)) {
           document.documentElement.lang = 'en'
           document.documentElement.dir = 'ltr'
         }

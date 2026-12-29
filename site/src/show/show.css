@@ -1,0 +1,58 @@
+/* The live talk (/show), for a computer and a projector. --u is 1/160 of the stage's width.
+   The font is served from here (weights 300-900), so the talk looks right even without a network. */
+@font-face {
+  font-family: 'Show Ruhl';
+  font-weight: 300 900;
+  font-display: block;
+  src: url('/assets/show/frank-ruhl-libre-hebrew.woff2') format('woff2');
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: 'Show Ruhl';
+  font-weight: 300 900;
+  font-display: block;
+  src: url('/assets/show/frank-ruhl-libre-latin.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201E, U+2022, U+2026;
+}
+.show {
+  --u: min(100vw / 160, 100dvh / 90);
+  --rule: max(2px, calc(0.2 * var(--u)));
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #fee801;
+  color: #0a0a0a;
+  font-family: 'Show Ruhl', var(--font-brand);
+  font-weight: 300;
+  cursor: default;
+  user-select: none;
+}
+.show.idle {
+  cursor: none;
+}
+.show-stage {
+  position: absolute;
+  left: calc(50% - 80 * var(--u));
+  top: calc(50% - 45 * var(--u));
+  width: calc(160 * var(--u));
+  height: calc(90 * var(--u));
+}
+/* a pointed word: the bare black letters sit exactly on top of the pointed magenta ones, as in the Instagram post */
+.show-nik {
+  position: relative;
+  display: inline-block;
+  color: #e13d96;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.show-nik > span {
+  position: absolute;
+  inset: 0;
+  color: #0a0a0a;
+}
+.show-hint {
+  animation: show-out 0.6s 8s both;
+}
+@keyframes show-out {
+  to { opacity: 0; }
+}
