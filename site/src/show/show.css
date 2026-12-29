@@ -57,3 +57,22 @@
 .show.idle .show-hint {
   opacity: 0;
 }
+.show.idle .show-hint {
+  pointer-events: none;
+}
+.show-btn {
+  padding: 0.5em 0.9em;
+  border: 2px solid #0a0a0a;
+  background: #fefaee;
+  color: #0a0a0a;
+  font: 500 max(14px, calc(1.5 * var(--u))) / 1.1 'Show Ruhl', var(--font-brand);
+  cursor: pointer;
+}
+.show-btn:hover {
+  background: #0a0a0a;
+  color: #fefaee;
+}
+.show-btn:focus-visible {
+  outline: 3px solid #e13d96;
+  outline-offset: 2px;
+}

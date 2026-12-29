@@ -3,7 +3,7 @@ import { DECK, mmss, TOTAL } from './deck'
 import { nextOf, type At } from './Show'
 
 // The presenters' own window: notes, what comes next, and a clock that says whether the talk is on time.
-export function Presenter({ at, next, prev, go }: { at: At; next: () => void; prev: () => void; go: (i: number) => void }) {
+export function Presenter({ at, next, prev, go, back }: { back: () => void; at: At; next: () => void; prev: () => void; go: (i: number) => void }) {
   const slide = DECK[at.i]
   const steps = slide.steps ?? 0
   const [base, setBase] = useState(0) // ms collected before the last pause
@@ -51,6 +51,7 @@ export function Presenter({ at, next, prev, go }: { at: At; next: () => void; pr
         <div className="flex gap-2 ms-auto">
           <button type="button" className={btn} onClick={toggle}>{since === null ? (base ? 'להמשיך' : 'להתחיל שעון') : 'לעצור'}</button>
           <button type="button" className={btn} onClick={reset}>לאפס</button>
+          {!window.opener && <button type="button" className={btn} onClick={back}>להצגה</button>}
         </div>
       </header>
       <section className="flex-1">

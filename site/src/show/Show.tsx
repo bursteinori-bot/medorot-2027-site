@@ -7,7 +7,7 @@ import { OUTLINES } from './outlines'
 import { Presenter } from './Presenter'
 import type { Rect } from './poses'
 import './show.css'
-import { Codes, Duo, Headline, NamePost, Tour, u } from './ui'
+import { Codes, EASE, Headline, NamePost, Tour, u } from './ui'
 
 // The live talk about the festival (/show): slides driven by the keyboard, a clicker, a click or a swipe.
 // /show?presenter is the second window with notes and the clock; the two stay together over a BroadcastChannel.
@@ -60,7 +60,7 @@ function useDeck() {
 
 export default function Show() {
   const deck = useDeck()
-  const [presenter] = useState(() => new URLSearchParams(window.location.search).has('presenter'))
+  const [presenter, setPresenter] = useState(() => new URLSearchParams(window.location.search).has('presenter'))
   useEffect(() => {
     document.title = presenter ? 'מסך מציג · מְדּוֹרוֹת' : 'מְדּוֹרוֹת · ההצגה'
   }, [presenter])
@@ -80,18 +80,31 @@ export default function Show() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [next, prev, go])
-  return presenter ? <Presenter {...deck} /> : <Stage {...deck} />
+  return presenter ? <Presenter {...deck} back={() => setPresenter(false)} /> : <Stage {...deck} present={() => setPresenter(true)} />
 }
 
 const SPRING = { type: 'spring', stiffness: 46, damping: 14, mass: 0.9 } as const // the parts glide into place, without a bounce
 const YELLOW = '#fee801'
 const BEAT_MS = 5200 // while someone talks, the sculpture changes shape by itself now and then
 
-function Stage({ at, next, prev }: { at: At; next: () => void; prev: () => void }) {
+const presenterUrl = () => `${window.location.pathname}?presenter${window.location.hash}`
+const toggleFull = () => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {})
+
+function Stage({ at, next, prev, present }: { at: At; next: () => void; prev: () => void; present: () => void }) {
   const { i, step } = at
   const slide = DECK[i]
   const reduce = useReducedMotion()
   const [black, setBlack] = useState(false)
+  // the presenter's window; when the browser refuses to open one, a small dialog offers two other ways
+  const [refused, setRefused] = useState(false)
+  const openPresenter = useCallback(() => {
+    // a full screen would hide the new window
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
+    let w: Window | null = null
+    try { w = window.open(presenterUrl(), 'medorot-presenter', 'width=1000,height=720') } catch { /* refused */ }
+    w?.focus()
+    setRefused(!w)
+  }, [])
   // counted per slide, so a slide never opens on the previous one's beat
   const [count, setCount] = useState({ i, n: 0 })
   const beat = count.i === i ? count.n : 0
@@ -110,18 +123,25 @@ function Stage({ at, next, prev }: { at: At; next: () => void; prev: () => void 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
-      if (e.code === 'KeyF') void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {})
-      else if (e.code === 'KeyP') window.open(`${window.location.pathname}?presenter${window.location.hash}`, 'medorot-presenter', 'width=1000,height=720')
+      // by the key's place, or by its letter when the browser does not tell the place
+      const is = (code: string, letters: string) => e.code === code || (!e.code && letters.includes(e.key.toLowerCase()))
+      if (is('KeyF', 'fכ')) toggleFull()
+      else if (is('KeyP', 'pפ')) openPresenter()
       else if (e.code === 'KeyB' || e.code === 'Period') setBlack((b) => !b)
       else if (e.code === 'KeyS') tick()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [tick])
+  }, [tick, openPresenter])
 
-  const { pose, lines, box, under, duo } = slide.scene(reduce ? (slide.still ?? beat) : beat)
+  const { pose, lines, box, under, photos = [] } = slide.scene(reduce ? (slide.still ?? beat) : beat)
+  const rect = ([x, y, w, h]: Rect) => ({ left: u(x), top: u(y), width: u(w), height: u(h) })
   // the parts move in percent of the stage, which springs can animate
   const pct = ([x, y, w, h]: Rect) => ({ left: `${x / 1.6}%`, top: `${y / 0.9}%`, width: `${w / 1.6}%`, height: `${h / 0.9}%` })
+
+  // a part that is not in use waits inside the sculpture, so nothing ever flies over the words or off the screen
+  const used = PART_IDS.flatMap((id) => { const p = pose[id]; return p ? [{ x: p.x + p.w / 2, y: p.y + (p.w * PARTS[id].h) / PARTS[id].w / 2 }] : [] })
+  const core = used.length ? { x: used.reduce((m, p) => m + p.x, 0) / used.length, y: used.reduce((m, p) => m + p.y, 0) / used.length } : { x: 30, y: 45 }
 
   return (
     <main dir="rtl" lang="he" className={`show ${idle ? 'idle' : ''}`} onClick={(e) => (e.clientX > window.innerWidth * 0.92 ? prev() : next())}>
@@ -130,9 +150,17 @@ function Stage({ at, next, prev }: { at: At; next: () => void; prev: () => void 
       {/* the sculpture's box from the site; it changes size and color from slide to slide */}
       <motion.div aria-hidden className="absolute" initial={false} animate={{ ...boxRect(box, f), backgroundColor: box?.color ?? YELLOW }} transition={reduce ? { duration: 0 } : { duration: 0.95, ease: [0.4, 0, 0.2, 1] }} style={{ zIndex: 1, boxShadow: box ? '0 0 0 var(--rule) #0a0a0a' : 'none' }} />
 
-      <AnimatePresence>{slide.id === 'tour' && <Tour key="tour" top={50} columns={SPACES} beat={beat} />}</AnimatePresence>
+      <AnimatePresence>{slide.id === 'tour' && <Tour key="tour" top={44} columns={SPACES} beat={beat} />}</AnimatePresence>
 
-      <AnimatePresence>{duo && <Duo key="duo" photos={duo} right={box?.right ?? 0} />}</AnimatePresence>
+      <div className="show-stage">
+        <AnimatePresence>
+          {photos.map((p, n) => (
+            <motion.div key={p.src} className="absolute overflow-hidden" style={{ ...rect(p.box), zIndex: 3 + n }} initial={{ clipPath: 'inset(100% 0 0 0)' }} animate={{ clipPath: 'inset(0% 0 0 0)', transition: { duration: 1.1, delay: 0.25 + n * 0.18, ease: EASE } }} exit={{ clipPath: 'inset(0 0 100% 0)', transition: { duration: 0.45, ease: [0.6, 0, 0.9, 0.4] } }}>
+              <motion.img src={p.src} alt="" className="block w-full h-full object-cover" initial={{ scale: 1.2 }} animate={{ scale: 1 }} transition={{ duration: 1.8, delay: 0.25 + n * 0.18, ease: EASE }} />
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
 
       <AnimatePresence>{slide.id === 'end' && <Codes key="codes" />}</AnimatePresence>
 
@@ -149,8 +177,7 @@ function Stage({ at, next, prev }: { at: At; next: () => void; prev: () => void 
       <div aria-hidden className="show-stage pointer-events-none" style={{ zIndex: under ? 1 : 20 }}>
           {PART_IDS.map((id, n) => {
             const on = pose[id]
-            const a = (n / PART_IDS.length) * Math.PI * 2 + 0.6
-            const t = on ?? { x: 72 + Math.cos(a) * 100, y: 37 + Math.sin(a) * 60, w: 16, rot: (n % 2 ? 1 : -1) * 70, z: 0, line: false }
+            const t = on ?? { x: core.x - 5, y: core.y - 5, w: 10, rot: (n % 2 ? 1 : -1) * 40, z: 0, line: false }
             const side = n % 2 ? 1 : -1
             const sway = slide.move === 'dance' ? { y: ['0%', '-7%', '0%'], rotate: [0, 5 * side, 0] } : slide.move === 'groove' ? { y: ['0%', '-2.5%', '0%', '-2.5%', '0%'], rotate: [0, 3.5 * side, 0, -3.5 * side, 0] } : { y: ['0%', '-2.5%', '0%'], rotate: [0, 1.2 * side, 0] }
             const fade = t.line ? 'none' : slide.id === 'missing' ? 'opacity 6s ease-in-out, scale 6s ease-in-out' : 'opacity 0.5s'
@@ -160,7 +187,7 @@ function Stage({ at, next, prev }: { at: At; next: () => void; prev: () => void 
                 className="absolute"
                 style={{ zIndex: t.z }}
                 initial={false}
-                animate={{ ...pct([t.x, t.y, t.w, (t.w * PARTS[id].h) / PARTS[id].w]), rotate: t.rot, opacity: on ? 1 : 0, scale: on ? 1 : 0.6 }}
+                animate={{ ...pct([t.x, t.y, t.w, (t.w * PARTS[id].h) / PARTS[id].w]), rotate: t.rot, opacity: on ? 1 : 0, scale: on ? 1 : 0.4 }}
                 transition={reduce ? { duration: 0 } : { ...SPRING, delay: t.z * 0.07, opacity: { duration: 0.4 } }}
               >
                 <motion.div
@@ -183,7 +210,21 @@ function Stage({ at, next, prev }: { at: At; next: () => void; prev: () => void 
       <div className="show-stage pointer-events-none" style={{ zIndex: 15 }}>
         <motion.div className="absolute" initial={false} animate={slide.id === 'name' ? { left: '43%', top: '90.5%' } : { left: '82.5%', top: '6.5%' }} transition={reduce ? { duration: 0 } : { duration: 0.95, ease: [0.4, 0, 0.2, 1] }} style={{ width: '12.5%' }}><Logo /></motion.div>
       </div>
-      {i === 0 && <p className="show-hint absolute m-0 z-30" style={{ insetInlineStart: u(8), bottom: u(2.6), fontSize: `max(12px, ${u(1.6)})` }}>חץ שמאלה: קדימה · F: מסך מלא · P: מסך מציג</p>}
+      {/* for whoever holds the mouse: seen only while it moves */}
+      <div className="show-hint absolute z-30 flex" style={{ insetInlineStart: u(8), bottom: u(2.6), gap: u(1.2) }} onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="show-btn" onClick={openPresenter}>מסך מציג (P)</button>
+        <button type="button" className="show-btn" onClick={toggleFull}>מסך מלא (F)</button>
+      </div>
+      {refused && (
+        <div role="dialog" aria-label="מסך מציג" className="absolute inset-0 z-40 flex items-center justify-center bg-[#0a0a0a]/60" onClick={(e) => { e.stopPropagation(); setRefused(false) }}>
+          <div className="bg-[#fefaee] p-8 max-w-[30rem] text-xl font-normal flex flex-col gap-4" onClick={(e) => e.stopPropagation()}>
+            <p className="m-0 font-bold text-2xl">הדפדפן חסם את החלון של מסך המציג</p>
+            <a className="show-btn text-center" href={presenterUrl()} target="_blank" rel="opener" onClick={() => setRefused(false)}>לפתוח בלשונית חדשה</a>
+            <button type="button" className="show-btn" onClick={present}>להציג את ההערות במסך הזה</button>
+            <button type="button" className="show-btn" onClick={() => setRefused(false)}>לסגור</button>
+          </div>
+        </div>
+      )}
       {black && <div className="absolute inset-0 z-50 bg-[#0a0a0a]" />}
     </main>
   )
@@ -210,11 +251,11 @@ function useFrame(): Frame {
   return f
 }
 
-/** hides the mouse pointer after two quiet seconds */
+/** the mouse pointer and its two buttons show only while it moves */
 function useIdle() {
-  const [idle, setIdle] = useState(false)
+  const [idle, setIdle] = useState(true)
   useEffect(() => {
-    let t = window.setTimeout(() => setIdle(true), 2000)
+    let t = 0
     const f = () => {
       setIdle(false)
       window.clearTimeout(t)
