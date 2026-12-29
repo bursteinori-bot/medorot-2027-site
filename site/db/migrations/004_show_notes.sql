@@ -6,3 +6,15 @@ create table if not exists show_notes (
   updated_at  timestamptz not null default now(),
   updated_by  uuid references admin_users (id) on delete set null
 );
+-- every saved version, so nothing that was once saved is ever lost
+create table if not exists show_notes_log (
+  id        bigint generated always as identity primary key,
+  notes     jsonb not null,
+  saved_at  timestamptz not null default now()
+);
+-- the presenter window's own password (scrypt hash only)
+create table if not exists show_access (
+  id          int primary key default 1 check (id = 1),
+  code_hash   text not null,
+  updated_at  timestamptz not null default now()
+);

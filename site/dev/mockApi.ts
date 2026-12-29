@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto'
 import { fieldCodes, fieldErrors, startSchema } from '../src/shared/application'
 import { SEED } from '../src/content'
 import { uiOverridesSchema } from '../src/shared/uiOverrides'
+import { withStart } from '../api/_lib/showNotes'
 
 type MockDonation = { id: string; tier: string | null; amount: number; status: 'pending' | 'paid'; created_at: string }
 const donations = new Map<string, MockDonation>()
@@ -204,12 +205,12 @@ export function mockApi(): Plugin {
         const find = (id: unknown) => apps.find((a) => a.id === id)
         switch (`${post ? 'POST' : 'GET'} ${route}`) {
           case 'GET show-notes':
-            return send(res, 200, { notes: showNotes })
+            return send(res, 200, { state: 'open', notes: withStart(showNotes) })
           case 'POST show-notes-save': {
             const clash = Object.entries(body.base as Record<string, string[]>).some(([k, v]) => showNotes?.[k] && JSON.stringify(showNotes[k]) !== JSON.stringify(v))
             if (clash) return fail(res, 409, 'מישהו אחר שינה בינתיים את אותו שקף.', 'showNotesConflict')
             showNotes = { ...showNotes, ...body.notes }
-            return send(res, 200, { notes: showNotes })
+            return send(res, 200, { notes: withStart(showNotes) })
           }
           case 'GET me':
             return send(res, 200, ME)

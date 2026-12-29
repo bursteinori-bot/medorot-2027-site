@@ -465,6 +465,8 @@ export const adminEn: AdminDict = {
       forbidden: 'You don’t have permission to do this.',
       showNotesInvalid: 'The text is too long: up to 40 points per slide and 1,000 characters per point.',
       showNotesConflict: 'Someone else changed the same slide in the meantime.',
+      showLocked: 'The presenter window’s password is needed.',
+      showCodeTooShort: 'The new password must be at least 6 characters long.',
       passwordTooShort: 'The password must be at least 10 characters long.',
       teamPasswordSet: 'The team password has already been set. Sign in with it.',
       passwordMissing: 'Enter the password.',

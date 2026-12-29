@@ -1,10 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { DECK, mmss, TOTAL } from './deck'
 import { NotesPanel } from './NotesPanel'
+import type { Notes } from './notes'
+import { PresenterGate } from './PresenterGate'
 import { nextOf, type At } from './Show'
 
+type Props = { back: () => void; at: At; next: () => void; prev: () => void; go: (i: number) => void }
+
 // The presenters' own window: notes, what comes next, and a clock that says whether the talk is on time.
-export function Presenter({ at, next, prev, go, back }: { back: () => void; at: At; next: () => void; prev: () => void; go: (i: number) => void }) {
+// It opens with its own password; the talking points arrive only then.
+export function Presenter(p: Props) {
+  const [notes, setNotes] = useState<Notes | null>(null)
+  return notes ? <Desk {...p} notes={notes} setNotes={setNotes} /> : <PresenterGate onOpen={setNotes} />
+}
+
+function Desk({ at, next, prev, go, back, notes, setNotes }: Props & { notes: Notes; setNotes: (n: Notes) => void }) {
   const slide = DECK[at.i]
   const steps = slide.steps ?? 0
   const [base, setBase] = useState(0) // ms collected before the last pause
@@ -58,7 +68,7 @@ export function Presenter({ at, next, prev, go, back }: { back: () => void; at: 
       <section className="flex-1">
         <p className="text-lg opacity-80 tabular-nums">שקף {at.i + 1} מתוך {DECK.length} · {mmss(slide.seconds)}{steps ? ` · קליק ${at.step} מתוך ${steps}` : ''}</p>
         <h1 className="text-4xl md:text-5xl font-black leading-tight mt-1 text-[#fee801]">{slide.title}</h1>
-        <NotesPanel slide={slide.id} btn={btn} />
+        <NotesPanel slide={slide.id} btn={btn} notes={notes} setNotes={setNotes} />
       </section>
       <p className="text-xl">הבא בתור: <b>{upcoming}</b></p>
       <nav className="flex flex-wrap gap-2" aria-label="שקפים">

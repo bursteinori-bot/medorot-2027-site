@@ -1,6 +1,7 @@
-// The admin API: one function, routed by ?route=. Every route except login/invite acceptance needs a signed-in admin,
+// The admin API: one function, routed by ?route=. Every route except login/invite acceptance and the presenter window's (show-*) needs a signed-in admin,
 // and each checks the admin's role. Writes require a JSON body plus the x-medorot header (a cross-site form can't
 // send either), on top of the SameSite session cookie.
+import { createHmac, timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
 import { SEED } from '../src/content.js'
 import { uiOverridesSchema } from '../src/shared/uiOverrides.js'
@@ -8,6 +9,7 @@ import { SLIDE_IDS } from '../src/show/notes.js'
 import { type Admin, type Role, canPublish, currentAdmin, endSession, hasRole, hashPassword, newToken, startSession, verifyPassword } from './_lib/auth.js'
 import { icreditToken, verifyPending } from './_lib/donations.js'
 import { fail, ipHash, isUuid, json, sql } from './_lib/server.js'
+import { withStart } from './_lib/showNotes.js'
 
 const STATUSES = ['new', 'in_review', 'shortlisted', 'accepted', 'rejected', 'needs_info'] as const
 const ROLES = ['admin', 'editor', 'reviewer'] as const
@@ -47,19 +49,30 @@ async function setup({ body }: Ctx) {
   return json({ ok: true }, 200, { 'set-cookie': await startSession(u.id) })
 }
 
+const tooMany = async (key: string) => {
+  const [{ n }] = await sql()`select count(*)::int as n from submission_attempts where ip_hash = ${key} and created_at > now() - interval '15 minutes'`
+  return n >= LOGIN_LIMIT ? fail(429, 'יותר מדי ניסיונות כניסה. נסו שוב בעוד רבע שעה.', undefined, { code: 'tooManyAttempts' }) : null
+}
+const countAttempt = (key: string) => sql()`insert into submission_attempts (ip_hash) values (${key})`
+
+/** the account's id and role, or the refusal to answer with */
+async function checkLogin(req: Request, email: string, password: string): Promise<{ id: string; role: Role } | Response> {
+  const key = `login:${ipHash(req)}`
+  const limited = await tooMany(key)
+  if (limited) return limited
+  const [u] = await sql()`select id, role, password_hash from admin_users where lower(email) = lower(${email || TEAM_EMAIL})`
+  if (!u || !(await verifyPassword(password, u.password_hash))) {
+    await countAttempt(key)
+    return email ? fail(401, 'האימייל או הסיסמה לא נכונים.', undefined, { code: 'wrongCredentials' }) : fail(401, 'הסיסמה לא נכונה.', undefined, { code: 'wrongPassword' })
+  }
+  return { id: u.id, role: u.role }
+}
+
 async function login({ req, body }: Ctx) {
   const d = parse(z.object({ email: z.string().email().max(200).optional().or(z.literal('')), password: z.string().min(1).max(200) }), body)
   if (!d) return fail(400, 'כתבו את הסיסמה.', undefined, { code: 'passwordMissing' })
-  const db = sql()
-  const key = `login:${ipHash(req)}`
-  const [{ n }] = await db`select count(*)::int as n from submission_attempts where ip_hash = ${key} and created_at > now() - interval '15 minutes'`
-  if (n >= LOGIN_LIMIT) return fail(429, 'יותר מדי ניסיונות כניסה. נסו שוב בעוד רבע שעה.', undefined, { code: 'tooManyAttempts' })
-  const [u] = await db`select id, password_hash from admin_users where lower(email) = lower(${d.email || TEAM_EMAIL})`
-  if (!u || !(await verifyPassword(d.password, u.password_hash))) {
-    await db`insert into submission_attempts (ip_hash) values (${key})`
-    return d.email ? fail(401, 'האימייל או הסיסמה לא נכונים.', undefined, { code: 'wrongCredentials' }) : fail(401, 'הסיסמה לא נכונה.', undefined, { code: 'wrongPassword' })
-  }
-  return json({ ok: true }, 200, { 'set-cookie': await startSession(u.id) })
+  const u = await checkLogin(req, d.email ?? '', d.password)
+  return u instanceof Response ? u : json({ ok: true }, 200, { 'set-cookie': await startSession(u.id) })
 }
 
 const changePassword: Handler = async ({ admin, body }) => {
@@ -294,37 +307,84 @@ const contentPreview = need(['admin', 'editor', 'reviewer'], async ({ url }) => 
   return r ? json({ content: r.content }) : fail(404, 'הגרסה לא נמצאה.', undefined, { code: 'versionNotFound' })
 })
 
-// ───────────── the live talk's notes (read and edited in the presenter window, /show?presenter) ─────────────
-const missingTable = (e: unknown) => (e as { code?: string })?.code === '42P01'
-const showNotes = need(['admin', 'editor', 'reviewer'], async () => {
+// ───────────── the live talk's presenter window (/show?presenter): its own password, and the talking points ─────────────
+// Its password opens only this window, never the admin. The team sets it once, in the window itself, with the team
+// password; only its hash is stored. Tables: db/migrations/004_show_notes.sql, also created here on first use.
+const SHOW_COOKIE = 'medorot_show'
+const SHOW_HOURS = 12
+async function withShowTables<T>(run: () => Promise<T>): Promise<T> {
   try {
-    const [r] = await sql()`select notes from show_notes where id = 1`
-    return json({ notes: r?.notes ?? null })
+    return await run()
   } catch (e) {
-    if (missingTable(e)) return json({ notes: null }) // nothing saved yet
-    throw e
+    if ((e as { code?: string })?.code !== '42P01') throw e
+    const db = sql()
+    await db`create table if not exists show_notes (id int primary key default 1 check (id = 1), notes jsonb not null, updated_at timestamptz not null default now(), updated_by uuid references admin_users (id) on delete set null)`
+    await db`create table if not exists show_notes_log (id bigint generated always as identity primary key, notes jsonb not null, saved_at timestamptz not null default now())`
+    await db`create table if not exists show_access (id int primary key default 1 check (id = 1), code_hash text not null, updated_at timestamptz not null default now())`
+    return run()
   }
-})
+}
+const showHash = async (): Promise<string | null> => (await withShowTables(() => sql()`select code_hash from show_access where id = 1`))[0]?.code_hash ?? null
+// the cookie is "<expiry>.<signature>", signed with the stored hash: a new password closes every open window
+const showSign = (exp: string, hash: string) => createHmac('sha256', hash).update(`show:${exp}`).digest('hex')
+const showCookie = (hash: string) => {
+  const exp = String(Date.now() + SHOW_HOURS * 3600_000)
+  return `${SHOW_COOKIE}=${exp}.${showSign(exp, hash)}; Path=/; HttpOnly; Secure; SameSite=Lax`
+}
+const showOpen = (req: Request, hash: string | null) => {
+  const m = new RegExp(`(?:^|;\\s*)${SHOW_COOKIE}=(\\d+)\\.([0-9a-f]{64})(?:;|$)`).exec(req.headers.get('cookie') ?? '')
+  return !!hash && !!m && Number(m[1]) > Date.now() && timingSafeEqual(Buffer.from(m[2]), Buffer.from(showSign(m[1], hash)))
+}
+const showLocked = () => fail(401, 'צריך את הסיסמה של מסך המציג.', undefined, { code: 'showLocked' })
+
+const showNotes = async ({ req }: Ctx) => {
+  const hash = await showHash()
+  if (!hash) return json({ state: 'setup' })
+  if (!showOpen(req, hash)) return json({ state: 'locked' })
+  const [r] = await sql()`select notes from show_notes where id = 1`
+  return json({ state: 'open', notes: withStart(r?.notes) })
+}
+const showEnter = async ({ req, body }: Ctx) => {
+  const d = parse(z.object({ code: z.string().min(1).max(100) }), body)
+  if (!d) return fail(400, 'כתבו את הסיסמה.', undefined, { code: 'passwordMissing' })
+  const key = `show:${ipHash(req)}`
+  const limited = await tooMany(key)
+  if (limited) return limited
+  const hash = await showHash()
+  if (!hash || !(await verifyPassword(d.code, hash))) {
+    await countAttempt(key)
+    return fail(401, 'הסיסמה לא נכונה.', undefined, { code: 'wrongPassword' })
+  }
+  return json({ ok: true }, 200, { 'set-cookie': showCookie(hash) })
+}
+const showSetCode = async ({ req, body }: Ctx) => {
+  const d = parse(z.object({ team: z.string().min(1).max(200), code: z.string().min(6).max(100) }), body)
+  if (!d) return fail(400, 'הסיסמה החדשה צריכה להיות באורך 6 תווים לפחות.', undefined, { code: 'showCodeTooShort' })
+  const u = await checkLogin(req, '', d.team)
+  if (u instanceof Response) return u
+  const hash = await hashPassword(d.code)
+  await withShowTables(() => sql()`insert into show_access (id, code_hash) values (1, ${hash}) on conflict (id) do update set code_hash = excluded.code_hash, updated_at = now()`)
+  return json({ ok: true }, 200, { 'set-cookie': showCookie(hash) })
+}
 // only the slides that were changed are sent, each with the text it was edited from (`base`): two people can edit
-// different slides at once, and a change to the same slide is never lost silently
-const slideNotes = z.record(z.enum(SLIDE_IDS as [string, ...string[]]), z.array(z.string().trim().min(1).max(1000)).max(40))
-const showNotesSave = need(['admin', 'editor'], async ({ admin, body }) => {
+// different slides at once, and a change to the same slide is never lost silently. Every saved version is also kept
+// in show_notes_log.
+const slideNotes = z.record(z.enum(SLIDE_IDS), z.array(z.string().trim().min(1).max(1000)).max(40))
+const showNotesSave = async ({ req, body }: Ctx) => {
+  if (!showOpen(req, await showHash())) return showLocked()
   const d = parse(z.object({ notes: slideNotes, base: slideNotes }), body)
   if (!d) return fail(400, 'הטקסט ארוך מדי: עד 40 נקודות לשקף, ועד 1,000 תווים לנקודה.', undefined, { code: 'showNotesInvalid' })
-  const db = sql()
-  const save = () => db`insert into show_notes (id, notes, updated_by) values (1, ${JSON.stringify(d.notes)}::jsonb, ${admin.id})
-    on conflict (id) do update set notes = show_notes.notes || excluded.notes, updated_at = now(), updated_by = excluded.updated_by
-    where not exists (select 1 from jsonb_each(${JSON.stringify(d.base)}::jsonb) b where coalesce(show_notes.notes -> b.key, b.value) <> b.value)
-    returning notes`
-  const rows = await save().catch(async (e) => {
-    if (!missingTable(e)) throw e
-    // the same table as db/migrations/004_show_notes.sql
-    await db`create table if not exists show_notes (id int primary key default 1 check (id = 1), notes jsonb not null, updated_at timestamptz not null default now(), updated_by uuid references admin_users (id) on delete set null)`
-    return save()
-  })
+  const rows = await withShowTables(() => sql()`
+    with saved as (
+      insert into show_notes (id, notes) values (1, ${JSON.stringify(d.notes)}::jsonb)
+      on conflict (id) do update set notes = show_notes.notes || excluded.notes, updated_at = now()
+      where not exists (select 1 from jsonb_each(${JSON.stringify(d.base)}::jsonb) b where coalesce(show_notes.notes -> b.key, b.value) <> b.value)
+      returning notes
+    ), logged as (insert into show_notes_log (notes) select notes from saved)
+    select notes from saved`)
   if (!rows[0]) return fail(409, 'מישהו אחר שינה בינתיים את אותו שקף.', undefined, { code: 'showNotesConflict' })
-  return json({ notes: rows[0].notes })
-})
+  return json({ notes: withStart(rows[0].notes) })
+}
 
 // images for the site: raw body, ≤ 4MB, served publicly by /api/media?id=
 const MEDIA_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -387,8 +447,8 @@ const donations: Handler = need(['admin', 'editor'], async () => {
   }
 })
 
-const GET_ROUTES: Record<string, Handler> = { me, analytics, donations, stats, applications: list, application: detail, file, export: exportCsv, content: contentState, preview: contentPreview, 'show-notes': showNotes, users }
-const POST_ROUTES: Record<string, Handler> = { logout, 'change-password': changePassword, status: setStatus, note: addNote, correction: addCorrection, 'content-save': contentSave, 'content-publish': contentPublish, 'content-restore': contentRestore, 'show-notes-save': showNotesSave, media: mediaUpload, invite, 'user-update': updateUser, 'user-remove': removeUser }
+const GET_ROUTES: Record<string, Handler> = { me, analytics, donations, stats, applications: list, application: detail, file, export: exportCsv, content: contentState, preview: contentPreview, users }
+const POST_ROUTES: Record<string, Handler> = { logout, 'change-password': changePassword, status: setStatus, note: addNote, correction: addCorrection, 'content-save': contentSave, 'content-publish': contentPublish, 'content-restore': contentRestore, media: mediaUpload, invite, 'user-update': updateUser, 'user-remove': removeUser }
 
 async function route(req: Request, method: 'GET' | 'POST') {
   const url = new URL(req.url)
@@ -403,6 +463,10 @@ async function route(req: Request, method: 'GET' | 'POST') {
     if (method === 'POST' && name === 'setup') return await setup({ req, url, admin: null, body })
     if (method === 'POST' && name === 'login') return await login({ req, url, admin: null, body })
     if (method === 'POST' && name === 'accept-invite') return await acceptInvite({ req, url, admin: null, body })
+    if (method === 'GET' && name === 'show-notes') return await showNotes({ req, url, admin: null, body })
+    if (method === 'POST' && name === 'show-enter') return await showEnter({ req, url, admin: null, body })
+    if (method === 'POST' && name === 'show-code') return await showSetCode({ req, url, admin: null, body })
+    if (method === 'POST' && name === 'show-notes-save') return await showNotesSave({ req, url, admin: null, body })
     const h = (method === 'GET' ? GET_ROUTES : POST_ROUTES)[name]
     if (!h) return fail(404, 'לא נמצא.', undefined, { code: 'notFound' })
     const admin = await currentAdmin(req)
