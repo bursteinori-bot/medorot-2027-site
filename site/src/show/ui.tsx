@@ -1,16 +1,17 @@
 import { AnimatePresence, motion } from 'motion/react'
 import type { CSSProperties, ReactNode } from 'react'
 import { LETTERS } from './letters'
+import { QR } from './qr'
 
 export const u = (n: number) => `calc(${n} * var(--u))`
 export const EASE = [0.16, 1, 0.3, 1] as const
 const MAGENTA = '#e13d96'
 const INK = '#0a0a0a'
 
-/** one line of a headline: `accent` words are magenta, and `x` is the distance from the right edge of the stage (or from the left, with `left`) */
-export type Line = { text: string; x: number; y: number; size: number; weight: number; left?: boolean; center?: boolean; accent?: string }
+/** one line of a headline; `x` is the distance from the right edge of the stage */
+export type Line = { text: string; x: number; y: number; size: number; weight: number; center?: boolean }
 
-const place = (l: Line): CSSProperties => (l.center ? { left: '50%', translate: '-50%' } : { [l.left ? 'left' : 'right']: u(l.x) })
+const place = (l: Line): CSSProperties => (l.center ? { left: '50%', translate: '-50%' } : { right: u(l.x) })
 
 /** a large headline; the words rise out of the baseline and leave the same way */
 export function Headline({ lines }: { lines: Line[] }) {
@@ -22,7 +23,7 @@ export function Headline({ lines }: { lines: Line[] }) {
           {l.text.split(' ').map((w) => {
             const delay = 0.12 + n++ * 0.09
             return (
-              <span key={`${w}${n}`} className="inline-block" style={{ clipPath: 'inset(-0.02em -0.2em -0.12em -0.2em)', color: l.accent?.split(' ').includes(w) ? MAGENTA : undefined }}>
+              <span key={`${w}${n}`} className="inline-block" style={{ clipPath: 'inset(-0.02em -0.2em -0.12em -0.2em)' }}>
                 <motion.span className="inline-block" initial={{ y: '118%' }} animate={{ y: 0, transition: { delay, duration: 1.1, ease: EASE } }} exit={{ y: '-118%', transition: { duration: 0.4, ease: [0.6, 0, 0.9, 0.4] } }}>{w}</motion.span>
               </span>
             )
@@ -112,32 +113,55 @@ export function Band({ children }: { children?: ReactNode }) {
 }
 
 /** the one slide with more than a headline: the post itself, one move per step */
-export function NamePost({ step, title, weight }: { step: number; title: string; weight: number }) {
-  const swipe = { duration: 0.9, ease: EASE }
+export function NamePost({ step, title }: { step: number; title: string }) {
   return (
     <>
-      <div className="show-stage" style={{ zIndex: 2 }}><Headline lines={[{ text: title, center: true, x: 0, y: 7, size: 8.8, weight }]} /></div>
+      <div className="show-stage" style={{ zIndex: 2 }}><Headline lines={[{ text: title, center: true, x: 0, y: 7, size: 8.8, weight: 900 }]} /></div>
       <Band>
-        {/* the last step swipes to the post's second picture */}
-        <AnimatePresence initial={false}>
-          {step < 3 ? (
-            <motion.div key="word" className="absolute inset-0 flex flex-col items-center justify-center" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={swipe}>
-              <motion.div initial={false} animate={{ width: u(step >= 2 ? 84 : 108) }} transition={swipe} style={{ aspectRatio: '2720 / 1060' }}><NameWord moved={step >= 1} /></motion.div>
-              <motion.div className="font-normal flex items-center justify-center overflow-hidden" initial={false} animate={{ height: u(step >= 2 ? 13 : 0), opacity: step >= 2 ? 1 : 0 }} transition={swipe} aria-hidden={step < 2} style={{ fontSize: u(9), gap: '0.35em' }}>
-                <motion.span initial={false} animate={{ x: step >= 2 ? 0 : 120 }} transition={{ type: 'spring', stiffness: 90, damping: 13 }}><Nik>מְדוּרוֹת</Nik></motion.span>
-                <motion.span initial={false} animate={{ rotate: step >= 2 ? 0 : -180, scale: step >= 2 ? 1 : 0 }} transition={{ delay: 0.25, type: 'spring', stiffness: 140, damping: 12 }} style={{ color: MAGENTA }}>+</motion.span>
-                <motion.span initial={false} animate={{ x: step >= 2 ? 0 : -120 }} transition={{ type: 'spring', stiffness: 90, damping: 13 }}><Nik>דּוֹרוֹת</Nik></motion.span>
-              </motion.div>
-            </motion.div>
-          ) : (
-            <motion.p key="text" className="absolute inset-0 m-0 flex items-center justify-center text-center" initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={swipe} style={{ fontSize: u(7.4), lineHeight: 1.36 }}>
-              <span style={{ maxWidth: u(120), textWrap: 'balance' }}>
-                הפסטיבל שיתקיים לרגל ל״ג בעומר, יעסוק ב<span style={{ color: MAGENTA }}>אש</span> כסמל לבעירה הפנימית של היוצר.ת והמפגש בין <span style={{ color: MAGENTA }}>דורות</span> של אמנים, יוצרים וחברי קהילה.
-              </span>
-            </motion.p>
-          )}
-        </AnimatePresence>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <motion.div initial={false} animate={{ width: u(step >= 2 ? 84 : 108) }} transition={{ duration: 0.9, ease: EASE }} style={{ aspectRatio: '2720 / 1060' }}><NameWord moved={step >= 1} /></motion.div>
+          <motion.div className="font-normal flex items-center justify-center overflow-hidden" initial={false} animate={{ height: u(step >= 2 ? 13 : 0), opacity: step >= 2 ? 1 : 0 }} transition={{ duration: 0.9, ease: EASE }} aria-hidden={step < 2} style={{ fontSize: u(9), gap: '0.35em' }}>
+            <motion.span initial={false} animate={{ x: step >= 2 ? 0 : 120 }} transition={{ type: 'spring', stiffness: 90, damping: 13 }}><Nik>מְדוּרוֹת</Nik></motion.span>
+            <motion.span initial={false} animate={{ rotate: step >= 2 ? 0 : -180, scale: step >= 2 ? 1 : 0 }} transition={{ delay: 0.25, type: 'spring', stiffness: 140, damping: 12 }} style={{ color: MAGENTA }}>+</motion.span>
+            <motion.span initial={false} animate={{ x: step >= 2 ? 0 : -120 }} transition={{ type: 'spring', stiffness: 90, damping: 13 }}><Nik>דּוֹרוֹת</Nik></motion.span>
+          </motion.div>
+        </div>
       </Band>
     </>
+  )
+}
+
+const OUT = { duration: 0.45, ease: [0.6, 0, 0.9, 0.4] } as const
+
+/** the lower half of the tour slide: the three spaces side by side, each going through its own photographs */
+export function Tour({ top, columns, beat }: { top: number; columns: string[][]; beat: number }) {
+  return (
+    <div className="absolute inset-x-0 bottom-0 flex" style={{ top: `calc(50% + ${top - 45} * var(--u))`, zIndex: 2 }}>
+      {columns.map((photos, i) => {
+        // one column changes on each beat, in turn
+        const src = photos[Math.floor((beat + 2 - i) / 3) % photos.length]
+        return (
+          <motion.div key={i} className="relative flex-1 overflow-hidden" style={{ borderInlineStart: i ? 'var(--rule) solid #0a0a0a' : undefined }} initial={{ clipPath: 'inset(100% 0 0 0)' }} animate={{ clipPath: 'inset(0% 0 0 0)', transition: { duration: 1.1, delay: 0.3 + i * 0.16, ease: EASE } }} exit={{ clipPath: 'inset(100% 0 0 0)', transition: OUT }}>
+            <AnimatePresence initial={false}>
+              <motion.img key={src} src={src} alt="" className="absolute inset-0 w-full h-full object-cover" initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.4, ease: 'easeInOut' }} />
+            </AnimatePresence>
+          </motion.div>
+        )
+      })}
+    </div>
+  )
+}
+
+/** the last slide's two codes, beside the headline */
+export function Codes() {
+  return (
+    <div className="show-stage" style={{ zIndex: 10 }}>
+      {([['instagram', 'אינסטגרם', 28], ['site', 'האתר', 5]] as const).map(([id, label, x], i) => (
+        <motion.figure key={id} className="absolute m-0 bg-[#fefaee] text-center" style={{ left: u(x), top: u(8), width: u(21), border: 'var(--rule) solid #0a0a0a', padding: u(1.8) }} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.7 + i * 0.15, ease: EASE } }} exit={{ opacity: 0, transition: { duration: 0.3 } }}>
+          <svg viewBox={`0 0 ${QR[id].size} ${QR[id].size}`} role="img" aria-label={`ברקוד: ${label}, ${QR[id].url}`} shapeRendering="crispEdges" className="block w-full"><path d={QR[id].path} fill={INK} /></svg>
+          <figcaption style={{ fontSize: u(3.4), fontWeight: 500, lineHeight: 1, marginTop: u(1.4) }}>{label}</figcaption>
+        </motion.figure>
+      ))}
+    </div>
   )
 }

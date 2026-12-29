@@ -4,8 +4,8 @@ import { ARRANGEMENTS, fit } from '../sculpture/arrangements'
 import { PARTS, original, type PartId, type Placement } from '../sculpture/parts'
 
 export type Rect = [x: number, y: number, w: number, h: number]
-/** `back`: behind the headline. `line`: only a fine outline, a place waiting to be filled */
-export type Pose = Partial<Record<PartId, { x: number; y: number; w: number; rot: number; z: number; back?: boolean; line?: boolean }>>
+/** `line`: only a fine outline, a place waiting to be filled */
+export type Pose = Partial<Record<PartId, { x: number; y: number; w: number; rot: number; z: number; line?: boolean }>>
 
 function inBox(placements: Placement[], [bx, by, bw, bh]: Rect): Pose {
   const out: Pose = {}
@@ -25,8 +25,8 @@ export const group = (boxes: Partial<Record<'yellow' | 'cream' | 'pink', Rect>>)
   Object.assign({}, ...(Object.entries(boxes) as ['yellow' | 'cream' | 'pink', Rect][]).map(([id, box]) => inBox(original(id), box)))
 
 /** one part centred on a point, `size` units along its longer side */
-export function part(id: PartId, cx: number, cy: number, size: number, rot = 0, back = false): Pose {
+export function part(id: PartId, cx: number, cy: number, size: number, rot = 0): Pose {
   const p = PARTS[id]
   const w = p.w >= p.h ? size : (size * p.w) / p.h
-  return { [id]: { x: cx - w / 2, y: cy - (w * p.h) / p.w / 2, w, rot, z: 1, back } }
+  return { [id]: { x: cx - w / 2, y: cy - (w * p.h) / p.w / 2, w, rot, z: 1 } }
 }
