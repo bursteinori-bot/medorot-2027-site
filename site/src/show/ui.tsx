@@ -152,16 +152,29 @@ export function Tour({ top, columns, beat }: { top: number; columns: string[][];
   )
 }
 
-/** the last slide's two codes, beside the headline */
-export function Codes() {
+/** two photographs that fill the sculpture's box from edge to edge, one above the other */
+export function Duo({ photos, right }: { photos: string[]; right: number }) {
   return (
-    <div className="show-stage" style={{ zIndex: 10 }}>
-      {([['instagram', 'אינסטגרם', 42], ['site', 'האתר', 7]] as const).map(([id, label, x], i) => (
-        <motion.figure key={id} className="absolute m-0 bg-[#fefaee] text-center" style={{ left: u(x), top: u(6), width: u(32), border: 'var(--rule) solid #0a0a0a', padding: u(1.8) }} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.7 + i * 0.15, ease: EASE } }} exit={{ opacity: 0, transition: { duration: 0.3 } }}>
-          <svg viewBox={`0 0 ${QR[id].size} ${QR[id].size}`} role="img" aria-label={`ברקוד: ${label}, ${QR[id].url}`} shapeRendering="crispEdges" className="block w-full"><path d={QR[id].path} fill={INK} /></svg>
-          <figcaption style={{ fontSize: u(3.6), fontWeight: 500, lineHeight: 1, marginTop: u(1.4) }}>{label}</figcaption>
-        </motion.figure>
+    <div className="absolute inset-y-0 left-0 flex flex-col" style={{ width: `calc(50% + ${right - 80} * var(--u))`, zIndex: 3 }}>
+      {photos.map((src, i) => (
+        <motion.div key={src} className="relative min-h-0 overflow-hidden" style={{ flex: i ? 3 : 2, borderTop: i ? 'var(--rule) solid #0a0a0a' : undefined }} initial={{ clipPath: 'inset(0 0 0 100%)' }} animate={{ clipPath: 'inset(0 0 0 0%)', transition: { duration: 1.1, delay: 0.25 + i * 0.18, ease: EASE } }} exit={{ clipPath: 'inset(0 100% 0 0%)', transition: OUT }}>
+          <motion.img src={src} alt="" className="absolute inset-0 w-full h-full object-cover" initial={{ scale: 1.15 }} animate={{ scale: 1 }} transition={{ duration: 1.8, delay: 0.25 + i * 0.18, ease: EASE }} />
+        </motion.div>
       ))}
     </div>
+  )
+}
+
+/** the last slide's two codes, on an ivory field of their own: exactly the left half, with four clear modules around each code */
+export function Codes() {
+  return (
+    <motion.div className="absolute left-0 top-0 bg-[#fefaee]" style={{ width: '50%', height: 'calc(50% + 5 * var(--u))', borderRight: 'var(--rule) solid #0a0a0a', borderBottom: 'var(--rule) solid #0a0a0a', zIndex: 2 }} initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)', transition: { duration: 0.95, delay: 0.25, ease: EASE } }} exit={{ clipPath: 'inset(0 0 100% 0)', transition: OUT }}>
+      {([['instagram', 'אינסטגרם', 5], ['site', 'האתר', 43]] as const).map(([id, label, right]) => (
+        <figure key={id} className="absolute m-0 text-center" style={{ right: u(right), bottom: u(4), width: u(32) }}>
+          <svg viewBox={`0 0 ${QR[id].size} ${QR[id].size}`} role="img" aria-label={`ברקוד: ${label}, ${QR[id].url}`} shapeRendering="crispEdges" className="block w-full"><path d={QR[id].path} fill={INK} /></svg>
+          <figcaption style={{ fontSize: u(4), fontWeight: 500, lineHeight: 1, marginTop: u(3) }}>{label}</figcaption>
+        </figure>
+      ))}
+    </motion.div>
   )
 }

@@ -7,7 +7,7 @@ import { OUTLINES } from './outlines'
 import { Presenter } from './Presenter'
 import type { Rect } from './poses'
 import './show.css'
-import { Codes, EASE, Headline, NamePost, Tour, u } from './ui'
+import { Codes, Duo, Headline, NamePost, Tour, u } from './ui'
 
 // The live talk about the festival (/show): slides driven by the keyboard, a clicker, a click or a swipe.
 // /show?presenter is the second window with notes and the clock; the two stay together over a BroadcastChannel.
@@ -119,8 +119,7 @@ function Stage({ at, next, prev }: { at: At; next: () => void; prev: () => void 
     return () => window.removeEventListener('keydown', onKey)
   }, [tick])
 
-  const { pose, lines, box, under, photos = [] } = slide.scene(reduce ? (slide.still ?? beat) : beat)
-  const rect = ([x, y, w, h]: Rect) => ({ left: u(x), top: u(y), width: u(w), height: u(h) })
+  const { pose, lines, box, under, duo } = slide.scene(reduce ? (slide.still ?? beat) : beat)
   // the parts move in percent of the stage, which springs can animate
   const pct = ([x, y, w, h]: Rect) => ({ left: `${x / 1.6}%`, top: `${y / 0.9}%`, width: `${w / 1.6}%`, height: `${h / 0.9}%` })
 
@@ -131,17 +130,9 @@ function Stage({ at, next, prev }: { at: At; next: () => void; prev: () => void 
       {/* the sculpture's box from the site; it changes size and color from slide to slide */}
       <motion.div aria-hidden className="absolute" initial={false} animate={{ ...boxRect(box, f), backgroundColor: box?.color ?? YELLOW }} transition={reduce ? { duration: 0 } : { duration: 0.95, ease: [0.4, 0, 0.2, 1] }} style={{ zIndex: 1, boxShadow: box ? '0 0 0 var(--rule) #0a0a0a' : 'none' }} />
 
-      <AnimatePresence>{slide.id === 'tour' && <Tour key="tour" top={44} columns={SPACES} beat={beat} />}</AnimatePresence>
+      <AnimatePresence>{slide.id === 'tour' && <Tour key="tour" top={50} columns={SPACES} beat={beat} />}</AnimatePresence>
 
-      <div className="show-stage">
-        <AnimatePresence>
-          {photos.map((p, n) => (
-            <motion.div key={p.src} className="absolute overflow-hidden" style={{ ...rect(p.box), zIndex: 3 + n }} initial={{ clipPath: 'inset(100% 0 0 0)' }} animate={{ clipPath: 'inset(0% 0 0 0)', transition: { duration: 1.1, delay: 0.25 + n * 0.18, ease: EASE } }} exit={{ clipPath: 'inset(0 0 100% 0)', transition: { duration: 0.45, ease: [0.6, 0, 0.9, 0.4] } }}>
-              <motion.img src={p.src} alt="" className="block w-full h-full object-cover" initial={{ scale: 1.2 }} animate={{ scale: 1 }} transition={{ duration: 1.8, delay: 0.25 + n * 0.18, ease: EASE }} />
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
+      <AnimatePresence>{duo && <Duo key="duo" photos={duo} right={box?.right ?? 0} />}</AnimatePresence>
 
       <AnimatePresence>{slide.id === 'end' && <Codes key="codes" />}</AnimatePresence>
 
