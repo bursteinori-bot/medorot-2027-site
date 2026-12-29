@@ -15,7 +15,7 @@ export type Scene = {
   box?: { right?: number; top?: number; color: string }
   lines: Line[]
   pose: Pose
-  /** two photographs that fill the box, one above the other */
+  /** two photographs side by side, across the top of the box */
   duo?: string[]
   /** the sculpture stands behind the photographs in the lower box and looks out over the rule */
   under?: boolean
@@ -40,11 +40,11 @@ export type Slide = {
 const show = (f: string) => asset(`show/${f}`)
 const pick = <T,>(list: T[], n: number) => list[n % list.length]
 
-// One system for the whole talk. The rule stands at 61 of 160 (the golden section) and does not move, or lies at 50.
+// One system for the whole talk. The rule stands at 61 of 160 (the golden section) and does not move, or lies low.
 // One size of type per layout, light and heavy, and the last line always ends on the same baseline.
 const RULE = 61
-const column = (...lines: [text: string, weight: 300 | 800][]): Line[] => lines.map(([text, weight], n) => ({ text, weight, size: 17, x: 8, y: 66.5 - (lines.length - 1 - n) * 16.6 }))
-const wide = (first: string, second: string): Line[] => [{ text: first, weight: 300, size: 14, x: 8, y: 18.5 }, { text: second, weight: 800, size: 14, x: 8, y: 32 }]
+const column = (...lines: [text: string, weight: 300 | 800][]): Line[] => lines.map(([text, weight], n) => ({ text, weight, size: 15, x: 8, y: 68 - (lines.length - 1 - n) * 14.8 }))
+const wide = (first: string, second: string): Line[] => [{ text: first, weight: 300, size: 12.4, x: 8, y: 17.5 }, { text: second, weight: 800, size: 12.4, x: 8, y: 29.5 }]
 
 /** the synagogue's three spaces, right to left; each column of the tour slide goes through its own photographs */
 const venue = (...names: string[]) => names.map((f) => asset(`venue/${f}_960.webp`))
@@ -58,7 +58,7 @@ export const DECK: Slide[] = [
     id: 'open',
     title: 'במאי קורה איזה פסטיבל',
     seconds: 45,
-    scene: (b) => ({ box: { right: RULE, color: MAGENTA }, lines: column(['במאי קורה', 300], ['איזה', 800], ['פסטיבל', 800]), pose: creature(pick(['yellow', 'bird-watcher', 'reader'], b), [-3, 5, 62, 88]) }),
+    scene: (b) => ({ box: { right: RULE, color: MAGENTA }, lines: column(['במאי קורה', 300], ['איזה', 800], ['פסטיבל', 800]), pose: creature(pick(['yellow', 'bird-watcher', 'reader'], b), [3, 8, 54, 77]) }),
     notes: ['מחכים רגע עם הכותרת. לא ממהרים.', 'משפט אחד: פסטיבל לאמנות יהודית עכשווית, בל״ג בעומר, במאי 2027, בבית כנסת בבקעה.'],
   },
   {
@@ -69,7 +69,7 @@ export const DECK: Slide[] = [
       box: { right: RULE, color: CREAM },
       lines: column(['שני שותפים', 300], ['לדירה', 300], ['נכנסים', 800], ['לבית כנסת', 800]),
       duo: [TOHAR, NAVE],
-      pose: {},
+      pose: group({ pink: [12, 47, 40, 41] }),
     }),
     notes: ['הכרנו כשותפים לדירה בנחלאות. מהמטבח המשותף יצא פסטיבל.', 'טהר: אמנות רב תחומית בבצלאל, רכזת הקהילה בכל הנשמה.', 'נוה: רקדן, שחקן ויוצר, רוקד בקולבן דאנס.', 'יצרנו יחד את ״ג׳ארה של כוכבים״.', 'לסיים ב: אז מה רקדן ואמנית עושים בבית כנסת?', 'קרדיט לתמונה מבית הכנסת: @hadassa.chava.'],
   },
@@ -83,7 +83,7 @@ export const DECK: Slide[] = [
     scene: (b) => ({
       box: { right: RULE, color: pick([MAGENTA, YELLOW, CREAM], Math.floor(b / 2)) },
       lines: column(['ליהדות אין', 300], ['צורה אחת', 800], ['נכונה', 800]),
-      pose: creature(pick(['two-heads', 'bird-watcher', 'antler-dancer', 'crowned-wings', 'reader', 'yellow', 'cream', 'pink'], b), [0, 5, 60, 84]),
+      pose: creature(pick(['two-heads', 'bird-watcher', 'antler-dancer', 'crowned-wings', 'reader', 'yellow', 'cream', 'pink'], b), [4, 8, 53, 75]),
     }),
     notes: ['הפסל מתחלף לבד כל כמה שניות. מקש S מחליף אותו מתי שרוצים.', 'לשאול את הקהל: אמנות ויהדות, זה לא מתנגש? הרבה פעמים נראה שהן רחוקות זו מזו.', 'נקודות מבט נשיות, קוויריות ופמיניסטיות.', 'המסורת היא ארכיון חי: כל דור בוחר, מפרש ויוצר מחדש. אנחנו פותחים את היהדות לאלפי פנים וצורות.'],
   },
@@ -92,7 +92,8 @@ export const DECK: Slide[] = [
     title: 'זה לא טעות בניקוד, זה הלחם',
     seconds: 75,
     steps: 2,
-    scene: () => ({ lines: [], pose: {} }),
+    // two of them climb onto the band, one on each side of the name
+    scene: () => ({ lines: [], pose: group({ pink: [0, 44, 25, 31], yellow: [137, 42, 21, 32] }) }),
     notes: ['כל הזמן כותבים לנו שיש טעות בניקוד. אין.', 'קליק: הנקודה של השורוק מטפסת ונהיית חולם.', 'קליק: מדורות ועוד דורות.', 'בעל פה: האש כסמל לבעירה הפנימית של היוצר.ת, והמפגש בין דורות של אמנים, יוצרים וחברי קהילה.'],
   },
   {
@@ -101,7 +102,7 @@ export const DECK: Slide[] = [
     seconds: 180,
     beatMs: 2200,
     // shy: only the bird's head looks out, from behind the photographs
-    scene: () => ({ box: { top: 50, color: YELLOW }, under: true, lines: wide('קצת מתביישות', 'אבל עשינו לכם.ן סיור'), pose: part('cream_part2', 22, 40, 34, 4) }),
+    scene: () => ({ box: { top: 50, color: YELLOW }, under: true, lines: wide('קצת מתביישות', 'אבל עשינו לכם.ן סיור'), pose: part('cream_part2', 25, 38, 38, 4) }),
     notes: ['התמונות בכל טור מתחלפות לבד.', 'מימין, חלל בית הכנסת המרכזי: פרפורמנס, מחול ותיאטרון.', 'באמצע, הגלריות: ציור, הדפס, פיסול, צילום ווידאו.', 'משמאל, פטיו הכניסה והטריבונות: מיצגים, והמפגש בין אמנים, קהילה וקהל.'],
   },
   {
@@ -118,7 +119,7 @@ export const DECK: Slide[] = [
     // the sculpture starts as a fine outline and slowly builds itself, part by part; then the box lights up
     scene: (b) => {
       const filled = ['yellow_part1', 'yellow_part2', 'yellow_part0'].slice(0, b)
-      const whole = Object.entries(creature('yellow', [2, 6, 57, 80]))
+      const whole = Object.entries(creature('yellow', [4, 8, 53, 75]))
       return { box: { right: RULE, color: b > 3 ? MAGENTA : CREAM }, lines: column(['מה חסר כדי', 300], ['להדליק?', 800]), pose: Object.fromEntries(whole.map(([id, p]) => [id, { ...p!, line: !filled.includes(id) }])) }
     },
     beatMs: 8000,
@@ -129,7 +130,7 @@ export const DECK: Slide[] = [
     id: 'end',
     title: 'ומה איתכן בנותתת???',
     seconds: 105,
-    scene: () => ({ box: { top: 50, color: MAGENTA }, lines: wide('ומה איתכן', 'בנותתת???'), pose: group({ pink: [8, 52, 42, 38], cream: [61, 51, 38, 43], yellow: [113, 51, 36, 43] }) }),
+    scene: () => ({ box: { top: 54, color: MAGENTA }, lines: wide('ומה איתכן', 'בנותתת???'), pose: group({ pink: [8, 45, 46, 43], cream: [62, 44, 37, 44], yellow: [114, 44, 36, 44] }) }),
     move: 'dance',
     notes: ['משאירים את השקף הזה פתוח לשאלות. שני הברקודים: האינסטגרם והאתר.', 'שלוש בקשות: להעביר את הקול הקורא באופן אישי, לחבר אותנו למי שצריך, ולבוא במאי.'],
   },
