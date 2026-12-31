@@ -1,157 +1,167 @@
 <!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>נאה דורש, נאה מקיים</title>
 <style>
-@font-face{font-family:Rubik;src:url(fonts/rubik-latin-900-normal.woff2)}
-@font-face{font-family:Rubik;src:url(fonts/rubik-hebrew-900-normal.woff2);unicode-range:U+0590-05FF}
-@font-face{font-family:Heebo;src:url(fonts/heebo-latin-800-normal.woff2)}
-@font-face{font-family:Heebo;src:url(fonts/heebo-hebrew-800-normal.woff2);unicode-range:U+0590-05FF}
-@font-face{font-family:Frank;src:url(fonts/frank-ruhl-libre-latin-700-normal.woff2)}
-@font-face{font-family:Frank;src:url(fonts/frank-ruhl-libre-hebrew-700-normal.woff2);unicode-range:U+0590-05FF}
-@font-face{font-family:Suez;src:url(fonts/suez-one-latin-400-normal.woff2)}
-@font-face{font-family:Suez;src:url(fonts/suez-one-hebrew-400-normal.woff2);unicode-range:U+0590-05FF}
-*{box-sizing:border-box;margin:0}body{background:#222}
-.s{position:relative;width:1080px;height:1350px;overflow:hidden;background-size:cover;font-family:Heebo,'Noto Color Emoji'}
+/* The look is the festival talk's (/show): yellow ground, a colored box between thin black rules, a light lead-in and
+   one heavy punchline. A quotation always stands in the speech bubble of whoever says it. Emoji are the iPhone's own. */
+@font-face{font-family:Ruhl;font-weight:300 900;src:url(fonts/frank-ruhl-libre-latin.woff2)}
+@font-face{font-family:Ruhl;font-weight:300 900;src:url(fonts/frank-ruhl-libre-hebrew.woff2);unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+*{box-sizing:border-box;margin:0}
+.s{--y:#fee801;--c:#fefaee;--m:#e13d96;--k:#0a0a0a;position:relative;width:1080px;height:1350px;overflow:hidden;background:var(--y);color:var(--k);font:300 60px/1.06 Ruhl;letter-spacing:-.02em}
 .s>*{position:absolute}
-/* narrator = black box, source text = white box in the festival's serif, punch line = WordArt */
-.n{background:#000;color:#fff;font-size:46px;line-height:1.32;padding:20px 34px 24px;text-align:center;text-wrap:balance}
-.q{background:#fff;color:#111;font:700 58px/1.22 Frank;padding:24px 40px 30px;text-align:center;text-wrap:balance;border:5px solid #111;box-shadow:12px 12px 0 rgba(0,0,0,.45)}
-.w{font-family:Rubik,'Noto Color Emoji';line-height:1.05;text-align:center;white-space:nowrap;display:grid}
-.w>*{grid-area:1/1;padding:.08em .12em}
-.w .f{color:transparent;background-image:var(--g);-webkit-background-clip:text;background-clip:text}
-.w .e{color:initial;-webkit-text-fill-color:initial}
-.w .b .e,.w .f .e{text-shadow:none}.w .b .e{visibility:hidden}
-.c{filter:drop-shadow(4px 0 #fff) drop-shadow(-4px 0 #fff) drop-shadow(0 4px #fff) drop-shadow(0 -4px #fff) drop-shadow(10px 14px 6px rgba(0,0,0,.4))}
-.i{overflow:visible}
-</style></head><body>
+.l,.h{white-space:nowrap;right:72px}.l{font-weight:300}.h{font-weight:800;line-height:.98}
+.box{border:0 solid var(--k);overflow:hidden}
+.t{font-weight:500;letter-spacing:-.01em;line-height:1.13;white-space:nowrap}
+.e{display:block}
+.i{overflow:visible;display:block}
+</style></head><body style="margin:0">
 <svg width="0" height="0" style="position:absolute"><defs>
-<pattern id="gp" width="360" height="360" patternUnits="userSpaceOnUse"><image href="img/g_pink.png" width="360" height="360"/></pattern>
-<pattern id="gg" width="360" height="360" patternUnits="userSpaceOnUse"><image href="img/g_gold.png" width="360" height="360"/></pattern>
-<pattern id="gb" width="360" height="360" patternUnits="userSpaceOnUse"><image href="img/g_blue.png" width="360" height="360"/></pattern>
-<pattern id="gr" width="360" height="360" patternUnits="userSpaceOnUse"><image href="img/g_red.png" width="360" height="360"/></pattern>
-<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#8a5a00"/><stop offset=".3" stop-color="#ffe98a"/><stop offset=".55" stop-color="#e0a010"/><stop offset="1" stop-color="#6b4300"/></linearGradient>
-<linearGradient id="velv" x2="1"><stop stop-color="#5b0a5e"/><stop offset=".3" stop-color="#e13d96"/><stop offset=".6" stop-color="#b01c78"/><stop offset="1" stop-color="#4a0650"/></linearGradient>
-<radialGradient id="bud" cx=".35" cy=".25" r=".9"><stop stop-color="#eaffc8"/><stop offset=".35" stop-color="#8fdc2a"/><stop offset="1" stop-color="#2c7a06"/></radialGradient>
-<radialGradient id="off" cx=".35" cy=".25" r=".9"><stop stop-color="#fff"/><stop offset=".4" stop-color="#b9bccb"/><stop offset="1" stop-color="#6d7088"/></radialGradient>
-<path id="heart" d="M50 90C10 58 2 38 8 22 16 4 40 4 50 24 60 4 84 4 92 22 98 38 90 58 50 90Z"/>
-<path id="star" d="M50 0C54 38 62 46 100 50 62 54 54 62 50 100 46 62 38 54 0 50 38 46 46 38 50 0Z"/>
-<g id="fly"><path d="M50 50C36 8 2 2 4 28 5 48 24 54 44 54 20 56 14 74 24 88 36 100 48 78 50 58 52 78 64 100 76 88 86 74 80 56 56 54 76 54 95 48 96 28 98 2 64 8 50 50Z"/><path d="M50 40V80M50 42Q44 24 38 22M50 42Q56 24 62 22" fill="none" stroke-linecap="round"/></g>
-<g id="buddy"><circle cx="50" cy="38" r="21"/><path d="M12 112C12 78 28 64 50 64S88 78 88 112Q50 126 12 112Z"/></g>
+<path id="heart" d="M50 92C14 62 4 44 4 28 4 12 16 4 28 4 38 4 46 10 50 20 54 10 62 4 72 4 84 4 96 12 96 28 96 44 86 62 50 92Z"/>
+<g id="ghost" fill="none" stroke="#0a0a0a" stroke-linejoin="round" stroke-linecap="round"><path transform="translate(208 1290)" d="M167 2L146 13L117 39L107 59L103 84L108 116L118 148L168 193L185 230L186 243L178 249L158 248L106 197L78 195L57 198L31 213L14 237L1 279L2 305L12 334L25 350L47 366L69 376L78 376L128 360L146 351L171 331L180 331L186 336L188 347L185 369L149 454L146 494L156 533L203 569L224 572L251 566L257 561L264 545L284 535L296 524L279 494L279 490L287 482L288 469L280 460L271 458L264 449L269 426L242 417L238 411L244 401L242 394L234 385L218 383L212 375L216 365L229 359L226 342L242 340L257 328L275 320L296 318L309 324L320 335L330 351L336 373L345 383L353 384L355 374L320 208L316 206L308 218L294 229L271 230L260 236L239 227L231 217L231 208L240 199L237 182L240 164L251 150L268 138L277 122L277 114L265 109L244 90L243 84L250 72L243 56L237 52L225 51L220 44L223 13L197 2Z"/><path transform="translate(1 725)" d="M399 2L395 6L400 40L423 124L448 202L466 243L510 369L545 486L549 558L538 574L527 576L351 449L299 403L281 397L211 358L89 299L47 290L35 294L28 301L3 346L1 374L4 393L11 410L30 433L80 465L129 488L203 531L245 560L301 580L351 612L417 671L443 679L466 710L516 757L529 778L515 829L509 874L510 910L518 950L541 1012L620 1186L631 1200L652 1209L727 1211L745 1208L767 1198L794 1161L802 1160L828 1168L837 1167L854 1155L861 1142L876 1070L876 1017L903 799L906 730L931 613L948 570L963 545L987 520L1008 507L1029 509L1066 590L1115 657L1179 715L1203 726L1225 731L1265 733L1311 719L1338 696L1348 680L1356 647L1356 624L1350 611L1337 597L1307 576L1290 574L1248 599L1229 601L1211 596L1188 584L1158 556L1143 519L1139 484L1151 390L1170 297L1170 272L1160 259L1147 253L1078 256L1067 253L1058 244L1044 219L1007 125L987 84L651 24Z"/><path transform="translate(30 1)" d="M33 116L12 184L7 230L8 259L3 283L2 338L22 398L27 440L37 473L36 488L79 560L86 578L100 595L114 634L167 686L196 697L231 733L239 737L472 746L726 797L937 826L951 826L1056 801L1094 782L1104 774L1115 758L1153 730L1165 712L1211 680L1218 660L1236 644L1246 608L1263 582L1267 554L1281 525L1286 501L1299 475L1314 409L1332 383L1349 334L1362 277L1353 228L1331 205L1322 179L1313 171L1303 171L1296 175L1266 218L1252 252L1250 278L1237 300L1231 293L1231 254L1225 233L1213 227L1196 236L1182 253L1169 262L1164 274L1140 389L1116 455L1113 492L1098 518L1094 535L1088 538L1085 535L1085 525L1090 506L1091 459L1114 401L1126 357L1136 301L1134 285L1125 280L1096 288L1082 306L1067 339L1045 369L1018 430L994 471L986 498L945 569L932 604L913 624L901 624L892 615L897 575L907 551L912 527L944 447L971 407L982 379L1030 305L1040 270L1042 249L1062 196L1064 162L1060 151L1060 126L1047 78L1040 65L1015 42L972 23L877 27L839 41L817 59L792 108L792 126L802 169L809 175L820 176L883 132L902 130L911 134L917 150L904 166L902 183L906 200L924 232L925 252L913 272L902 277L892 277L863 265L835 240L819 238L806 247L798 276L793 317L794 360L791 387L778 432L755 469L733 485L717 488L703 479L688 448L674 392L671 365L682 300L704 271L713 242L714 211L707 181L698 173L709 145L706 109L667 49L625 23L553 6L509 4L489 9L463 32L435 74L431 95L423 112L419 157L424 233L430 259L447 308L461 330L465 359L485 388L492 405L509 481L513 595L508 603L481 617L470 609L455 584L454 561L443 541L430 499L426 475L430 431L401 395L395 365L383 340L384 320L360 274L343 262L328 260L316 275L312 302L312 346L305 381L305 439L308 457L303 525L294 533L283 526L271 508L267 476L265 410L274 383L275 343L286 286L286 263L281 242L268 230L250 223L231 223L215 232L210 256L211 285L201 314L199 334L192 351L184 363L179 365L174 358L171 339L188 267L190 224L178 164L168 155L159 155L150 161L139 186L122 244L111 261L100 262L87 237L82 200L86 166L101 124L100 105L95 89L83 77L66 78L48 92ZM552 132L584 132L605 126L619 127L631 133L651 152L679 172L679 178L636 233L613 247L597 247L589 240L577 219L563 216L557 211L541 176L540 150Z"/></g>
 </defs></svg>
 
 <!-- 1 -->
-<section class="s" style="background-image:url(img/sky.jpg)">
-<svg class="i" style="left:0;top:520px" width="1080" height="560" viewBox="0 0 1080 560"><g fill="none" stroke-width="26" opacity=".62">
-<path stroke="#ff2b3a" d="M60 560A480 480 0 0 1 1020 560"/><path stroke="#ff9a1f" d="M86 560A454 454 0 0 1 994 560"/><path stroke="#ffe92e" d="M112 560A428 428 0 0 1 968 560"/><path stroke="#38c53a" d="M138 560A402 402 0 0 1 942 560"/><path stroke="#2f7bff" d="M164 560A376 376 0 0 1 916 560"/><path stroke="#a13bea" d="M190 560A350 350 0 0 1 890 560"/></g></svg>
-<div class="w" data-w="16,#5a1200" style="--g:linear-gradient(90deg,#ff1f8f,#ff7a00 28%,#ffe600 50%,#2fd34a 70%,#2b7bff 88%,#a236f0);font-size:204px;left:0;right:0;top:92px;transform:rotate(-5deg)">נאה דורש,<br>נאה מקיים</div>
-<div class="n" style="left:130px;right:130px;top:574px;font-size:54px">הדרמה של רבי אלעזר בן עזריה ובן עזאי.<div style="font-size:36px;margin-top:8px;color:#fee801">(תוספתא יבמות, פרק ח׳)</div></div>
-<img class="c" src="img/azzai.webp" style="left:30px;bottom:34px;width:490px">
-<img class="c" src="img/elazar.webp" style="right:30px;bottom:24px;width:440px">
-<svg class="i" style="left:478px;top:850px" width="150" height="290" viewBox="0 0 150 290"><path d="M92 0 12 160H66L34 290 142 112H84L128 0Z" fill="url(#gg)" stroke="#fff" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/><path d="M92 0 12 160H66L34 290 142 112H84L128 0Z" fill="none" stroke="#7a3b00" stroke-width="3"/></svg>
+<section class="s">
+<img src="img/logo.svg" style="left:50%;top:64px;width:390px;transform:translateX(-50%)">
+<div class="l" style="top:196px;font-size:176px">נאה דורש,</div>
+<div class="h" style="top:352px;font-size:222px;right:64px">נאה מקיים</div>
+<div class="l" style="top:588px;font-size:51px;font-weight:500">הדרמה של רבי אלעזר בן עזריה ובן עזאי.</div>
+<div class="l" style="top:654px;font-size:38px">(תוספתא יבמות, פרק ח׳)</div>
+<svg class="i" style="left:0;top:770px" width="1080" height="580"><path d="M0 0H1080V580H0Z" fill="#fefaee"/><path d="M0 0H610L520 215H606L452 580H0Z" fill="#e13d96"/><path d="M610 0 520 215H606L452 580 560 392 668 160H578L650 0Z" fill="#0a0a0a"/><path d="M0 0H1080" stroke="#0a0a0a" stroke-width="4"/></svg>
+<img src="img/azzai.webp" style="left:-26px;top:736px;width:580px">
+<img src="img/elazar.webp" style="right:-10px;top:722px;width:510px">
 </section>
 
 <!-- 2 -->
-<section class="s" style="background-image:url(img/fire.jpg)">
-<div class="n" style="left:70px;right:70px;top:78px">זה עוד יום מהמם בבית המדרש ופתאום בן עזאי מתחיל לפתוח חזית:</div>
-<div class="q" style="left:70px;right:70px;top:262px;font-size:66px">״כל שאינו עוסק בפריה ורביה הרי זה שופך דמים ומבטל את הדמות״.</div>
-<svg class="i" style="left:470px;top:478px" width="130" height="120" viewBox="0 0 130 120"><path d="M10 4 24 122 104 4" fill="#fff" stroke="#111" stroke-width="5"/></svg>
-<img class="c" src="img/azzai.webp" style="left:34px;bottom:150px;width:545px">
-<div class="n" style="right:70px;top:640px;width:390px">שמעתן נכון, מבחינתו-</div>
-<div class="w" data-w="13,#3a0000" style="--g:linear-gradient(#fff36b,#ffb300 45%,#ff2a00);font-size:112px;right:44px;top:792px;transform:rotate(-4deg)">לא עשית<br>ילדים?</div>
-<div class="w" data-w="16,#3a0000" style="--g:linear-gradient(#fff,#ffd0d0 35%,#ff0f2f 75%);font-size:150px;right:36px;top:1016px;transform:rotate(-4deg)">רצחת. <span class="e">💀</span></div>
-<div class="n" style="left:70px;bottom:48px;font-size:40px;padding:10px 26px 14px">מישו פה דרמטי……</div>
+<section class="s">
+<div class="l" style="top:66px;font-size:64px;">זה עוד יום מהמם בבית המדרש</div>
+<div class="l" style="top:136px;font-size:64px;">ופתאום בן עזאי</div>
+<div class="h" style="top:212px;font-size:128px;">מתחיל לפתוח חזית:</div>
+<div class="box" style="left:0;right:0;top:384px;height:526px;background:#e13d96;border-width:4px 0"></div>
+<img src="img/azzai.webp" alt="" style="left:-20px;top:440px;width:480px;">
+<svg class="i" style="left:0;top:0" width="1080" height="1350"><g stroke="#0a0a0a" stroke-width="10" stroke-linejoin="round" fill="#0a0a0a"><path d="M532 454L562 424L592 454L622 427L652 454L683 417L713 454L743 429L773 454L803 419L833 454L863 423L894 454L924 429L954 454L984 420L1014 454L1039 485L1014 516L1047 546L1014 577L1039 608L1014 639L1040 670L1014 701L1046 732L1014 762L1055 793L1014 824L984 850L954 824L924 852L894 824L863 861L833 824L803 867L773 824L743 860L713 824L683 856L652 824L622 868L592 824L562 849L532 824L491 793L532 762L502 732L532 701L505 670L532 639L506 608L532 577L502 546L532 516L492 485Z"/><path d="M560 540L456 484L560 620Z"/></g><g fill="#fefaee"><path d="M532 454L562 424L592 454L622 427L652 454L683 417L713 454L743 429L773 454L803 419L833 454L863 423L894 454L924 429L954 454L984 420L1014 454L1039 485L1014 516L1047 546L1014 577L1039 608L1014 639L1040 670L1014 701L1046 732L1014 762L1055 793L1014 824L984 850L954 824L924 852L894 824L863 861L833 824L803 867L773 824L743 860L713 824L683 856L652 824L622 868L592 824L562 849L532 824L491 793L532 762L502 732L532 701L505 670L532 639L506 608L532 577L502 546L532 516L492 485Z"/><path d="M560 540L456 484L560 620Z"/></g></svg>
+<div class="t" style="right:96px;top:492px;font-size:64px">״כל שאינו עוסק<br>בפריה ורביה<br><b style="font-weight:800">הרי זה שופך דמים</b><br>ומבטל את הדמות״.</div>
+<div class="l" style="top:934px;font-size:58px;">שמעתן נכון, מבחינתו-</div>
+<div class="h" style="top:1000px;font-size:116px;">לא עשית ילדים?</div>
+<div class="h" style="top:1112px;font-size:164px;">רצחת.</div>
+<img class="e" src="img/emoji/skull.png" alt="💀" style="left:462px;top:1122px;width:136px;transform:rotate(-8deg)">
+<div class="l" style="right:auto;left:72px;top:1180px;font-size:56px;line-height:1.05">מישו פה<br>דרמטי……</div>
 </section>
 
 <!-- 3 -->
-<section class="s" style="background-image:url(img/pink.jpg)">
-<div class="w" data-w="12,#7a0058" style="--g:url(img/g_pink.png);font-size:132px;left:0;right:0;top:84px;transform:rotate(-3deg)" data-o="#fff">מאיפה הוא<br>הביא את זה??</div>
-<div class="n" style="left:120px;right:120px;top:424px">בראשית ט׳, שני פסוקים צמודים:</div>
-<svg class="i" style="left:120px;top:540px" width="840" height="500" viewBox="0 0 100 96" preserveAspectRatio="none"><use href="#heart" fill="#fff" opacity=".55"/></svg>
-<div class="q" style="right:76px;top:586px;width:480px;height:300px;transform:rotate(4deg);background:#fff6d8;font-size:66px;display:grid;place-content:center">״כי בצלם אלהים עשה את האדם.</div>
-<div class="q" style="left:76px;top:640px;width:420px;height:270px;transform:rotate(-6deg);background:#fff6d8;font-size:74px;display:grid;place-content:center">ואתם פרו ורבו״.</div>
-<svg class="i" style="left:30px;top:868px" width="1020" height="170" viewBox="0 0 1020 170"><g transform="rotate(-4 510 80)"><path d="M120 85H880" stroke="#7a3b00" stroke-width="16"/><path d="M120 81H880" stroke="#ffcf4a" stroke-width="6"/><path d="M130 85 70 25 10 25 60 85 10 145 70 145Z" fill="url(#gr)" stroke="#fff" stroke-width="7"/><g transform="translate(1010 23) rotate(90) scale(1.24)"><use href="#heart" transform="rotate(180 50 50)" fill="url(#gr)" stroke="#fff" stroke-width="6"/></g></g></svg>
-<div class="n" style="left:70px;right:70px;bottom:64px">בפשט, פסוק אחד עוסק בשפיכות דמים והשני בפרייה ורבייה. אבל בן עזאי ראה פה פוטנציאל ועשה כאן שידוך 💘</div>
-<svg class="i" style="left:36px;top:356px;transform:rotate(-16deg)" width="150" height="150" viewBox="0 0 100 100"><use href="#fly" fill="url(#gp)" stroke="#fff" stroke-width="4"/></svg>
-<svg class="i" style="right:20px;top:500px;transform:rotate(14deg)" width="130" height="130" viewBox="0 0 100 100"><use href="#fly" fill="url(#gb)" stroke="#fff" stroke-width="4"/></svg>
+<section class="s">
+<div class="l" style="top:66px;font-size:92px;">מאיפה הוא</div>
+<div class="h" style="top:156px;font-size:172px;">הביא את זה??</div>
+<div class="l" style="top:342px;font-size:56px;">בראשית ט׳, שני פסוקים צמודים:</div>
+<div class="box" style="left:0;right:0;top:430px;height:300px;background:#fefaee;border-width:4px 0"></div>
+<div style="left:538px;top:430px;width:4px;height:300px;background:#0a0a0a"></div>
+<div class="t" style="right:72px;top:470px;font-size:66px">״כי בצלם<br>אלהים עשה<br>את האדם.</div>
+<div class="t" style="right:660px;top:492px;font-size:76px">ואתם<br>פרו ורבו״.</div>
+<div class="box" style="left:0;top:726px;bottom:0;width:500px;background:#e13d96;border-width:4px 4px 0 0"></div>
+<img src="img/azzai.webp" alt="" style="left:-34px;top:850px;width:500px;">
+<svg class="i" style="left:0;top:0" width="1080" height="1350"><g fill="none" stroke-linecap="round"><path d="M306 1000Q462 976 470 1140" stroke="#0a0a0a" stroke-width="24"/><path d="M306 1000Q462 976 470 1140" stroke="#fee801" stroke-width="15"/><path d="M306 1000 470 1140" stroke="#fefaee" stroke-width="4"/><path d="M440 1010Q590 900 552 680" stroke="#0a0a0a" stroke-width="5" stroke-dasharray="16 14"/></g></svg>
+<img class="e" src="img/emoji/cupid.png" alt="💘" style="left:441px;top:482px;width:198px;transform:rotate(0deg)">
+<div class="l" style="top:768px;font-size:50px;line-height:1.12;">בפשט, פסוק אחד עוסק<br>בשפיכות דמים והשני<br>בפרייה ורבייה.</div>
+<div class="l" style="top:956px;font-size:56px;font-weight:500;line-height:1.1;">אבל בן עזאי ראה פה<br>פוטנציאל ועשה כאן</div>
+<div class="h" style="top:1098px;font-size:196px;">שידוך</div>
 </section>
 
 <!-- 4 -->
-<section class="s" style="background-image:url(img/heaven.jpg)">
-<div class="w" data-w="14,#1d1470" style="--g:linear-gradient(#e8fbff,#59c8ff 45%,#1b4fe0 55%,#7fe0ff);font-size:190px;left:0;right:0;top:64px;transform:rotate(-3deg)">הלוגיקה</div>
-<div class="n" style="left:110px;right:110px;top:330px;font-size:64px">כל אדם הוא צלם אלוהים.</div>
-<svg class="i" id="buds" style="left:90px;top:474px" width="900" height="420" viewBox="0 0 900 420"></svg>
-<div class="n" style="left:110px;right:110px;top:912px;font-size:58px;line-height:1.2">פחות אנשים =<br>פחות אלוהים בעולם.</div>
-<div class="w" data-w="18,#5a2a00" style="--g:linear-gradient(#fffbd0,#ffd21f 45%,#ff8a00);font-size:205px;left:0;right:0;top:1066px;transform:rotate(-4deg)">חזק.</div>
+<section class="s">
+<div class="l" style="top:66px;font-size:92px;">הלוגיקה</div>
+<div class="h" style="top:160px;font-size:140px;">כל אדם הוא<br>צלם אלוהים.</div>
+<svg class="i" id="grid" style="left:0;top:462px" width="1080" height="480"></svg>
+<div class="l" style="top:974px;font-size:76px;">פחות אנשים =</div>
+<div class="h" style="top:1054px;font-size:88px;">פחות צלם אלוהים בעולם.</div>
+<div class="h" style="top:1146px;font-size:176px;">חזק.</div>
 </section>
 
 <!-- 5 -->
-<section class="s" style="background-image:url(img/sky2.jpg)">
-<svg class="i" style="left:0;top:0" width="1080" height="270" viewBox="0 0 1080 270"><path d="M-10 34Q540 92 1090 26" fill="none" stroke="#fff" stroke-width="9"/><path d="M-10 34Q540 92 1090 26" fill="none" stroke="#555" stroke-width="3"/>
-<g stroke="#111" stroke-width="5" stroke-linejoin="round">
-<path d="M70 46 30 92 66 122 82 104V226H206V104L224 122 258 88 216 50Q144 86 70 46Z" fill="#ff7ac0"/><path d="M122 58V226M164 58V226" stroke="#c22a80" fill="none"/>
-<path d="M330 62H470L486 240H418L400 130 382 240H314Z" fill="#4f8dff"/>
-<path d="M556 66H624V170Q626 190 652 200 680 216 660 238 640 250 590 236 556 222 556 190Z" fill="#fee801"/><path d="M556 92H624" fill="none"/>
-<path d="M730 62 700 104 732 130 744 116V232H850V116L862 128 894 98 862 54Q796 88 730 62Z" fill="#fff"/></g>
-<g fill="#6b4518"><path d="M100 150q26-22 44 2 22 12 2 28-14 20-34 6-28-10-12-36Z"/><path d="M430 90q22-14 32 6 12 18-10 24-26 8-30-10Z"/><path d="M572 130q20-12 32 6 6 20-16 22-24-6-16-28Z"/><path d="M774 140q30-24 46 4 16 26-12 34-22 16-36-6-14-14 2-32Z"/><circle cx="830" cy="200" r="9"/><circle cx="180" cy="196" r="8"/><circle cx="350" cy="206" r="10"/></g>
-<g fill="#d9a441" stroke="#6b4300" stroke-width="3"><path d="M84 28h14v44H84zM198 30h14v44h-14zM342 44h14v44h-14zM446 48h14v44h-14zM584 50h14v44h-14zM738 44h14v44h-14zM846 38h14v44h-14z"/></g></svg>
-<div class="n" style="left:70px;right:70px;top:254px;font-size:44px;padding:14px 30px 18px">אבל אז רבי אלעזר בן עזריה החליט להוציא את הכביסה המלוכלכת החוצה.</div>
-<div class="q" style="left:70px;right:70px;top:418px;font-size:60px;padding:16px 30px 22px">״בן עזיי, נאין דברין כשהן<br>יוצאין מפי עושיהן״</div>
-<img class="c" src="img/elazar.webp" style="right:24px;top:634px;width:400px">
-<div class="w" data-w="12,#4a0050" style="--g:linear-gradient(#fff,#ffb3e0 30%,#ff2d9b);font-size:88px;left:44px;top:630px;transform:rotate(-4deg)">בן עזאי, מאמי,</div>
-<div class="w" data-w="14,#4a0050" style="--g:linear-gradient(#fffbd0,#ffe100 40%,#ff8a00);font-size:120px;left:40px;top:732px;transform:rotate(-4deg)">כמה ילדים<br>יש לך?</div>
-<div class="n" style="left:70px;top:1010px;font-size:40px;padding:10px 24px 14px">(רמז: אפס. והוא גם לא נשוי..)</div>
-<div class="n" style="left:70px;right:70px;bottom:52px;font-size:40px;padding:14px 26px 18px">ובתרגום: חמוד, הדרשה שלך מהממת. אבל קצת קשה להטיף לאחרים כשאתה בעצמך לא עומד מאחורי הדברים.</div>
+<section class="s">
+<svg class="i" style="left:0;top:0" width="1080" height="260"><path d="M-10 40Q540 92 1090 40" fill="none" stroke="#0a0a0a" stroke-width="4"/>
+<g stroke="#0a0a0a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M70 48H260V210H70Z" fill="#fefaee"/><path d="M70 74H260M70 86H260M70 178H260M70 190H260" stroke-width="7"/><path d="M135 51Q165 88 195 54" fill="#fee801"/><path d="M76 210V250M86 210V244M254 210V250M244 210V244" fill="none"/>
+<path d="M340 58H406V148Q406 170 434 182 464 196 450 222 424 242 374 222 340 206 340 176Z" fill="#e13d96"/><path d="M340 84H406M340 99H406"/>
+<path d="M530 64H750L738 132Q678 142 658 206H622Q602 142 542 132Z" fill="#fefaee"/><path d="M533 81H747"/><use href="#heart" transform="translate(614 98) scale(.52)" fill="#e13d96" stroke-width="7"/>
+<path d="M830 56 850 54Q860 106 896 108 932 106 942 50L964 48Q962 100 1000 124L990 228H806L796 124Q834 102 830 56Z" fill="#0a0a0a"/><path d="M822 180 846 160 870 180 894 160 918 180 942 160 972 180" fill="none" stroke="#fee801"/></g>
+<g fill="#0a0a0a" opacity=".85"><path d="M102 128q24-22 44-2 24 8 6 26-18 16-36 6-30-6-14-30Z"/><path d="M362 126q16-10 26 6 4 18-14 18-22-4-12-24ZM700 94q18-10 26 6 2 18-16 16-20-4-10-22Z"/></g>
+<g fill="#fee801" stroke="#0a0a0a" stroke-width="3"><path d="M88 30h13v42H88zM230 40h13v42h-13zM350 44h13v42h-13zM386 46h13v42h-13zM550 48h13v42h-13zM716 46h13v42h-13zM834 40h13v42h-13zM946 34h13v42h-13z"/></g></svg>
+<div class="l" style="top:272px;font-size:54px;">אבל אז רבי אלעזר בן עזריה החליט</div>
+<div class="l" style="top:332px;font-size:56px;font-weight:800;">להוציא את הכביסה המלוכלכת החוצה.</div>
+<div class="box" style="left:0;right:0;top:424px;height:330px;background:#e13d96;border-width:4px 0"></div>
+<img src="img/elazar.webp" alt="" style="left:706px;top:410px;width:350px;clip-path:inset(0 0 15.4% 0);">
+<svg class="i" style="left:0;top:0" width="1080" height="1350"><g stroke="#0a0a0a" stroke-width="10" stroke-linejoin="round" fill="#0a0a0a"><path d="M102 468h468a46 46 0 0 1 46 46v146a46 46 0 0 1 -46 46h-468a46 46 0 0 1 -46 -46v-146a46 46 0 0 1 46 -46Z"/><path d="M560 520L738 540L560 592Z"/></g><g fill="#fefaee"><path d="M102 468h468a46 46 0 0 1 46 46v146a46 46 0 0 1 -46 46h-468a46 46 0 0 1 -46 -46v-146a46 46 0 0 1 46 -46Z"/><path d="M560 520L738 540L560 592Z"/></g></svg>
+<div class="t" style="right:504px;top:482px;font-size:62px">״בן עזיי, נאין דברין<br>כשהן יוצאין<br><b style="font-weight:800">מפי עושיהן״</b></div>
+<div class="l" style="top:780px;font-size:72px;">בן עזאי, מאמי,</div>
+<div class="h" style="top:852px;font-size:136px;">כמה ילדים יש לך?</div>
+<div class="l" style="top:1002px;font-size:52px;">(רמז: אפס. והוא גם לא נשוי..)</div>
+<div style="left:0;right:0;top:1096px;height:4px;background:#0a0a0a"></div>
+<div class="l" style="top:1126px;font-size:50px;font-weight:800;">ובתרגום:</div>
+<div class="l" style="top:1184px;font-size:48px;line-height:1.06;">חמוד, הדרשה שלך מהממת. אבל קצת<br>קשה להטיף לאחרים כשאתה בעצמך<br>לא עומד מאחורי הדברים.</div>
 </section>
 
 <!-- 6 -->
-<section class="s" style="background:#8f7df0"><div id="cds" style="inset:0"></div>
-<div class="w" data-w="14,#12003a" style="--g:linear-gradient(#fff,#9ff 35%,#19c 52%,#e6f);font-size:148px;left:0;right:0;top:70px;transform:rotate(-3deg)">והשייד ממשיך:</div>
-<div class="q" style="left:70px;right:70px;top:300px;font-size:64px;line-height:1.3">״יש נאה דורש ואין נאה מקיים,<br>נאה מקיים ואין נאה דורש.<br>בן עזיי נאה דורש ואין נאה מקיים״.</div>
-<div style="left:20px;top:640px;width:470px"><img class="c" src="img/elazar.webp" style="width:470px;display:block"><svg id="deal" class="i" style="position:absolute;left:40px;top:92px;transform:rotate(-14deg)" width="230" height="58" shape-rendering="crispEdges"></svg></div>
-<div class="n" style="right:70px;top:646px;width:520px;font-size:50px">כלומר שיש<br>אנשים שיודעים<br>יפה יפה לדבר אבל<br>כשמדובר במעשים</div>
-<div id="lol" class="w" data-w="12,#12003a" style="--g:linear-gradient(90deg,#ff1f8f,#ff7a00 30%,#ffe600 50%,#2fd34a 70%,#2b7bff 85%,#a236f0);left:0;right:0;top:1010px;transform:rotate(-5deg)"></div>
+<section class="s">
+<div class="l" style="top:66px;font-size:88px;">והשייד</div>
+<div class="h" style="top:146px;font-size:190px;">ממשיך:</div>
+<div class="box" style="left:0;right:0;top:366px;height:520px;background:#e13d96;border-width:4px 0">
+<img src="img/elazar.webp" alt="" style="left:560px;top:-10px;width:520px;position:absolute;filter:brightness(0);transform:skewX(-16deg);"></div>
+<img src="img/elazar.webp" alt="" style="left:620px;top:430px;width:440px;clip-path:inset(0 0 11% 0);">
+<svg class="i" style="left:636px;top:516px;transform:rotate(-14deg)" width="272" height="102" viewBox="0 0 240 90"><path d="M0 10H112Q112 20 122 20 132 20 132 10H236L240 4V16L232 22Q228 70 184 72 142 72 134 32 122 26 112 32 104 72 60 72 16 70 6 22L0 20Z" fill="#fee801" stroke="#0a0a0a" stroke-width="5" stroke-linejoin="round"/><path d="M30 24 50 58M44 24 58 48M160 24 180 58M174 24 188 48" stroke="#0a0a0a" stroke-width="4"/></svg>
+<svg class="i" style="left:0;top:0" width="1080" height="1350"><g stroke="#0a0a0a" stroke-width="10" stroke-linejoin="round" fill="#0a0a0a"><path d="M102 404h414a46 46 0 0 1 46 46v348a46 46 0 0 1 -46 46h-414a46 46 0 0 1 -46 -46v-348a46 46 0 0 1 46 -46Z"/><path d="M500 560L664 606L500 640Z"/></g><g fill="#fefaee"><path d="M102 404h414a46 46 0 0 1 46 46v348a46 46 0 0 1 -46 46h-414a46 46 0 0 1 -46 -46v-348a46 46 0 0 1 46 -46Z"/><path d="M500 560L664 606L500 640Z"/></g></svg>
+<div class="t" style="right:560px;top:424px;font-size:60px">״יש נאה דורש<br>ואין נאה מקיים,<br>נאה מקיים<br>ואין נאה דורש.<br><b style="font-weight:800">בן עזיי נאה דורש<br>ואין נאה מקיים״.</b></div>
+<div class="l" style="top:908px;font-size:55px;">כלומר שיש אנשים שיודעים יפה יפה לדבר</div>
+<div class="h" style="top:978px;font-size:92px;">אבל כשמדובר במעשים</div>
+<div class="h" id="lol" style="right:60px;bottom:34px;line-height:.8;display:flex;align-items:baseline"></div>
 </section>
 
 <!-- 7 -->
-<section class="s" style="background-image:url(img/sunset.jpg)">
-<div class="n" style="left:190px;right:190px;top:78px">בן עזאי מסיים עם ההסבר-</div>
-<div class="q" style="left:70px;right:70px;top:186px;font-size:70px">״מה אעשה? חשקה נפשי בתורה, יתקיים עולם באחרים״.</div>
-<svg class="i" style="left:560px;top:450px;transform:rotate(9deg)" width="370" height="480" viewBox="0 0 370 480"><g stroke="#3a1c00" stroke-width="5" stroke-linejoin="round">
-<g id="rod"><path d="M72 0h36v44H72zM72 436h36v44H72z" fill="url(#gold)"/><ellipse cx="90" cy="50" rx="66" ry="17" fill="url(#gold)"/><ellipse cx="90" cy="430" rx="66" ry="17" fill="url(#gold)"/></g><use href="#rod" x="190"/>
-<path d="M30 62H340V418H30Z" fill="url(#velv)"/></g><path d="M50 82H320V398H50Z" fill="none" stroke="#ffd24a" stroke-width="6"/>
-<g transform="translate(95 130) scale(1.8)"><use href="#heart" fill="url(#gg)" stroke="#fff3b0" stroke-width="3"/></g><path d="M185 62V418" stroke="#3a0440" stroke-width="3" opacity=".45"/>
-<path d="M90 330Q185 372 280 330M90 352Q185 394 280 352" fill="none" stroke="#ffd24a" stroke-width="5"/></svg>
-<img class="c" src="img/azzai.webp" style="left:36px;top:462px;width:540px;transform:rotate(-7deg)">
-<div id="hearts" style="inset:0"></div>
-<div class="n" style="left:70px;right:70px;top:1004px;font-size:44px">מה אני יכול לעשות??? אני מאוהב בתורה.. שאחרים יעשו ילדים.</div>
-<div class="w" data-w="15,#5a0048" style="--g:linear-gradient(#fff,#ffb3e0 30%,#ff2d9b 70%,#c4007a);font-size:146px;left:0;right:0;top:1148px;transform:rotate(-3deg)">אני תפוס. <span class="e">💅</span></div>
+<section class="s">
+<div class="l" style="top:66px;font-size:76px;">בן עזאי מסיים עם ההסבר-</div>
+<div class="box" style="left:0;right:0;top:176px;height:690px;background:#e13d96;border-width:4px 0"></div>
+<svg class="i" id="torah" style="left:374px;top:512px;transform:rotate(-7deg)" width="250" height="341" viewBox="0 0 330 450"><g stroke="#0a0a0a" stroke-width="5" stroke-linejoin="round">
+<g fill="#fefaee"><path d="M84 6H106V70H84zM224 6H246V70H224zM84 390H106V446H84zM224 390H246V446H224z"/><ellipse cx="95" cy="72" rx="58" ry="13"/><ellipse cx="235" cy="72" rx="58" ry="13"/><ellipse cx="95" cy="396" rx="58" ry="13"/><ellipse cx="235" cy="396" rx="58" ry="13"/></g>
+<path d="M42 84Q165 66 288 84V390Q165 408 42 390Z" fill="#e13d96"/><path d="M42 112Q165 94 288 112M42 362Q165 380 288 362" fill="none" stroke="#fee801" stroke-width="7"/><path d="M165 76V108M165 372V398" stroke-width="3"/>
+<use href="#heart" transform="translate(97 160) scale(1.36)" fill="#fefaee" stroke-width="3.6"/>
+</g></svg>
+<img src="img/azzai.webp" alt="" style="left:-20px;top:316px;width:540px;">
+<svg class="i" style="left:0;top:0" width="1080" height="1350"><g stroke="#0a0a0a" stroke-width="10" stroke-linejoin="round" fill="#0a0a0a"><path d="M612 216h364a46 46 0 0 1 46 46v244a46 46 0 0 1 -46 46h-364a46 46 0 0 1 -46 -46v-244a46 46 0 0 1 46 -46Z"/><path d="M600 300L530 372L600 400Z"/></g><g fill="#fefaee"><path d="M612 216h364a46 46 0 0 1 46 46v244a46 46 0 0 1 -46 46h-364a46 46 0 0 1 -46 -46v-244a46 46 0 0 1 46 -46Z"/><path d="M600 300L530 372L600 400Z"/></g></svg>
+<div class="t" style="right:98px;top:240px;font-size:56px;line-height:1.1">״מה אעשה?<br><b style="font-weight:800;font-size:84px;line-height:.98">חשקה נפשי<br>בתורה,</b><br><span style="font-size:46px">יתקיים עולם באחרים״.</span></div>
+<img class="e" src="img/emoji/spark.png" alt="" style="left:716px;top:590px;width:150px;transform:rotate(-10deg)">
+<img class="e" src="img/emoji/rev.png" alt="" style="left:870px;top:640px;width:160px;transform:rotate(10deg)">
+<img class="e" src="img/emoji/two.png" alt="" style="left:700px;top:748px;width:100px;transform:rotate(0deg)">
+<img class="e" src="img/emoji/spark.png" alt="" style="left:64px;top:220px;width:120px;transform:rotate(-14deg)">
+<img class="e" src="img/emoji/two.png" alt="" style="left:250px;top:214px;width:96px;transform:rotate(8deg)">
+<img class="e" src="img/emoji/rev.png" alt="" style="left:30px;top:730px;width:96px;transform:rotate(-8deg)">
+<div class="l" style="top:890px;font-size:58px;">מה אני יכול לעשות???</div>
+<div class="h" style="top:954px;font-size:112px;">אני מאוהב בתורה..</div>
+<div class="l" style="top:1080px;font-size:58px;">שאחרים יעשו ילדים.</div>
+<div class="h" style="top:1142px;font-size:170px;">אני תפוס.</div>
+<img class="e" src="img/emoji/nails.png" alt="💅" style="left:-5px;top:1118px;width:240px;transform:rotate(0deg)">
 </section>
 
 <!-- 8 -->
-<section class="s" style="background-image:url(img/night.jpg)">
-<div class="w" data-w="13,#30003a" style="--g:linear-gradient(90deg,#ff1f8f,#ff7a00 28%,#ffe600 50%,#2fd34a 70%,#2b9bff 88%,#b45cff);left:0;right:0;top:78px;transform:rotate(-4deg);font-size:122px"><span style="font-size:122px">אז מה אתן,</span><br>נאות דורשות<br>או נאות מקיימות?</div>
-<div id="glow" style="left:190px;top:600px;width:700px;height:640px;background:radial-gradient(closest-side,rgba(255,170,40,.75),rgba(255,110,20,.25) 55%,transparent)"></div>
-<img class="c" src="img/azzai.webp" style="left:16px;top:640px;width:430px">
-<img class="c" src="img/elazar.webp" style="right:16px;top:630px;width:390px">
-<svg id="flame" class="i" style="left:408px;top:720px" width="264" height="352" shape-rendering="crispEdges"></svg>
-<div class="n" style="left:60px;right:60px;top:1104px;font-size:47px;white-space:nowrap;padding:20px 10px 24px">עקבו אחרי מדורות לעוד דרמות מהמקורות</div>
-<img src="img/logo.svg" id="logo" style="left:50%;bottom:36px;width:380px;transform:translateX(-50%);filter:brightness(0) invert(1)">
+<section class="s">
+<img src="img/logo.svg" alt="" style="left:50%;top:60px;width:330px;transform:translateX(-50%)">
+<div class="l" style="top:166px;font-size:150px;">אז מה אתן,</div>
+<div class="box" style="right:0;width:542px;top:346px;height:798px;background:#e13d96;border-width:4px 0 4px 4px"></div>
+<div class="box" style="left:0;width:542px;top:346px;height:798px;background:#fefaee;border-width:4px 0"></div>
+<div class="h" style="top:378px;font-size:124px;">נאות<br>דורשות</div>
+<div class="h" style="top:378px;font-size:112px;right:584px;">או נאות<br>מקיימות?</div>
+<img src="img/azzai.webp" alt="" style="left:574px;top:716px;width:430px;transform:scaleX(-1);">
+<svg class="i" style="left:0;top:0" width="1080" height="1350"><g stroke="#0a0a0a" stroke-width="10" stroke-linejoin="round" fill="#0a0a0a"><path d="M596 632h70a40 40 0 0 1 40 40v4a40 40 0 0 1 -40 40h-70a40 40 0 0 1 -40 -40v-4a40 40 0 0 1 40 -40Z"/><path d="M590 690L586 752L640 700Z"/></g><g fill="#fefaee"><path d="M596 632h70a40 40 0 0 1 40 40v4a40 40 0 0 1 -40 40h-70a40 40 0 0 1 -40 -40v-4a40 40 0 0 1 40 -40Z"/><path d="M590 690L586 752L640 700Z"/></g></svg>
+<svg class="i" style="left:0;top:0" width="1080" height="1350"><g fill="#0a0a0a"><circle cx="594" cy="674" r="11"/><circle cx="631" cy="674" r="11"/><circle cx="668" cy="674" r="11"/></g></svg>
+<img src="img/elazar.webp" alt="" style="left:92px;top:664px;width:390px;">
+<img src="img/third.webp" alt="" style="left:22px;top:980px;width:104px;transform:rotate(-8deg)">
+<img src="img/third.webp" alt="" style="left:390px;top:1000px;width:96px;transform:rotate(12deg)">
+<img src="img/third.webp" alt="" style="left:24px;top:700px;width:88px;transform:rotate(10deg)">
+<div class="l" style="top:1176px;font-size:64px;">עקבו אחרי מדורות</div>
+<div class="l" style="top:1246px;font-size:64px;font-weight:800;">לעוד דרמות מהמקורות</div>
+<img class="e" src="img/emoji/heart.png" alt="♥" style="left:72px;top:1182px;width:132px;transform:rotate(0deg)">
 </section>
 
 <script>
-const S='http://www.w3.org/2000/svg',$=s=>document.querySelector(s);
-$('#lol').innerHTML=[...'פחחחחחחחחח'].map((c,i)=>`<span style="font-size:${76+i*14}px">${c}</span>`).join('');
-// WordArt: a back layer with the extruded side, a front layer with the gradient
-document.querySelectorAll('.w').forEach(w=>{const[d,c]=w.dataset.w.split(','),h=w.innerHTML,o=w.dataset.o||'#fff';let s=[];
- for(const[x,y]of[[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,-2],[2,-2],[-2,2]])s.push(`${x}px ${y}px 0 ${o}`);
- for(let i=1;i<=d;i++)s.push(`${i+2}px ${i+2}px 0 ${c}`);s.push(`${+d+10}px ${+d+16}px 14px rgba(0,0,0,.45)`);
- w.innerHTML=`<div class="b" aria-hidden="true" style="color:${o};text-shadow:${s}">${h}</div><div class="f">${h}</div>`});
-// pixel sprites
-const px=(el,rows,pal,k)=>el.innerHTML=rows.flatMap((r,y)=>[...r].map((c,x)=>pal[c]?`<rect x="${x*k}" y="${y*k}" width="${k+.3}" height="${k+.3}" fill="${pal[c]}"/>`:'')).join('');
-px($('#deal'),['kkkkkkkkkkkkkkkkkkkkkkkkkkkk','kkwkwkkkkkkkkkkkkwkwkkkkkkkk','.kkwkwkkkkk....kkkwkwkkkkkk.','..kkwkwkkk......kkkwkwkkkk..','...kkkkkk........kkkkkkkk...'],{k:'#000',w:'#fff'},8.3);
-px($('#flame'),['..........r...........','.........rr...........','.........rro..........','.....r..rroo....r.....','.....rr.rooor..rr.....','....rro.rooorrrro.....','....rroorooyoorro.....','...rrooooyyyoooror....','...rrooyyyyyyooorr....','..rroooyyyyyyyoorrr...','..rrooyyyywwyyyoorr...','..rrooyyywwwwyyoorr...','..rrooyyywwwwyyyorr...','...rrooyywwwwyyoorr...','...rrooyyywwyyyorr....','....rroooyyyyoorr.....','..bbbrrooooooorrbbb...','.bddbbbbrrrrrbbbbddb..','.bbbbddddbbbbddddbbb..','....bbbbbddddbbbbb....','.bbbbddddbbbbddddbbbb.','bddbbbbb......bbbbbddb','bbbb..............bbbb'],{r:'#e3170a',o:'#ff8a00',y:'#ffe100',w:'#fffbd5',b:'#5c2d0c',d:'#a3591f'},12);
-let b='';[0,1].forEach(r=>[0,1,2,3,4,5].forEach(c=>{const i=r*6+(5-c),on=i<6,x=c*150+10,y=r*215+36;
- b+=`<g transform="translate(${x} ${y}) scale(1.28)" opacity="${on?1:[.95,.8,.62,.45,.3,.16][i-6]}"><use href="#buddy" fill="url(#${on?'bud':'off'})" stroke="${on?'#1c5203':'#565a72'}" stroke-width="3"/>${on?'<ellipse cx="50" cy="4" rx="25" ry="7" fill="none" stroke="#8a5a00" stroke-width="8"/><ellipse cx="50" cy="4" rx="25" ry="7" fill="none" stroke="#ffe100" stroke-width="4.5"/>':''}</g>`}));$('#buds').innerHTML=b;
-$('#cds').innerHTML=[[-140,-120,620],[520,-200,700],[-220,420,640],[360,330,620],[760,520,600],[60,860,700],[640,960,640]].map(([x,y,s],i)=>`<div style="position:absolute;left:${x}px;top:${y}px;width:${s}px;height:${s}px;border-radius:50%;box-shadow:0 10px 40px rgba(20,0,90,.6);background:radial-gradient(circle,#8f7df0 0 6%,#eef 6.3% 8%,rgba(255,255,255,.55) 8.3% 15%,transparent 15.3% 98%,#fff 98.5%),conic-gradient(from ${i*53}deg,#b9a7ff,#7fd9ff,#e9f7ff,#ff9be8,#9a7bff,#6a7bff,#aef6ff,#ffffff,#ff9ad6,#a78bff,#79c8ff,#d7c4ff,#b9a7ff)"></div>`).join('');
-$('#hearts').innerHTML=[[60,470,90,-14,'gp'],[935,500,110,16,'gp'],[960,730,80,-8,'gr'],[60,830,80,12,'gr'],[500,900,64,-10,'gp'],[900,900,70,12,'gg']].map(([x,y,s,r,g])=>`<svg style="position:absolute;overflow:visible;left:${x}px;top:${y}px;transform:rotate(${r}deg)" width="${s}" height="${s}" viewBox="0 0 100 100"><use href="#heart" fill="url(#${g})" stroke="#fff" stroke-width="7" paint-order="stroke"/></svg>`).join('');
-// sparkles
-[[[60,760,70],[960,640,80],[985,60,50]],[],[[960,330,70],[60,560,60]],[[80,90,80],[940,240,70],[930,1160,90],[90,1200,70]],[],[[60,250,70],[980,560,80],[540,1240,60]],[[990,130,60]],[[60,560,60],[990,120,60]]].forEach((a,i)=>a.forEach(([x,y,s])=>document.querySelectorAll('.s')[i].insertAdjacentHTML('beforeend',`<svg class="i" style="left:${x}px;top:${y}px" width="${s}" height="${s}" viewBox="0 0 100 100"><use href="#star" fill="#fff" style="filter:drop-shadow(0 0 8px #fff)"/></svg>`)));
+const $=s=>document.querySelector(s);
+$('#lol').innerHTML=[...'פחחחחחחחחח'].map((c,i)=>`<span style="font-size:${84+i*18.5}px;margin-inline-end:.03em">${c}</span>`).join('');
+// each person with a halo; toward the end only the talk's dashed "missing" outline is left
+$('#grid').innerHTML=Array.from({length:8},(_,n)=>{const x=(3-n%4)*270,y=(n>3)*240,on=n<5;
+return `<path d="M${x} ${y}h270v240h-270z" fill="${on?(n%2?'#fefaee':'#e13d96'):'#fee801'}" stroke="#0a0a0a" stroke-width="4"/>`+(on?`<circle cx="${x+135}" cy="${y+94}" r="74" fill="#fee801" stroke="#0a0a0a" stroke-width="4"/><image href="img/${['third','elazar','azzai','third','elazar'][n]}.webp" x="${x+20}" y="${y+18}" width="230" height="208"/>`:`<circle cx="${x+135}" cy="${y+94}" r="74" fill="none" stroke="#0a0a0a" stroke-width="3" stroke-dasharray="8 7"/><g stroke-width="26" stroke-dasharray="70 56"><use href="#ghost" transform="translate(${x+61} ${y+18}) scale(.106)"/></g>`)}).join('');
 </script></body></html>
